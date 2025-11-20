@@ -1,0 +1,199 @@
+<div class="menu-container">
+  <!-- Header Section -->
+  <section class="menu-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="page-title">Our Menu</h1>
+        <p class="page-subtitle">
+          Discover authentic Sierra Leonean cuisine and international favorites
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search and Filters -->
+  <section class="filters-section">
+    <div class="container">
+      <div class="filters-wrapper">
+        <!-- Search Bar -->
+        <div class="search-bar">
+          <div class="search-input-wrapper">
+            <lucide-icon [img]="searchIcon" size="20" class="search-icon"></lucide-icon>
+            <input
+              type="text"
+              class="search-input"
+              placeholder="Search for dishes, restaurants..."
+              [value]="searchQuery"
+              (input)="onSearchChange($event)"
+            />
+          </div>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="sort-dropdown">
+          <select class="sort-select" [value]="sortBy" (change)="onSortChange($event)">
+            <option value="popular">Most Popular</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+
+        <!-- Clear Filters -->
+        <button 
+          *ngIf="searchQuery || selectedCategory !== 'all' || sortBy !== 'popular'"
+          class="btn btn-ghost"
+          (click)="clearFilters()"
+        >
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="categories-section">
+    <div class="container">
+      <div class="categories-grid">
+        <button
+          *ngFor="let category of categories"
+          class="category-card"
+          [class.active]="selectedCategory === category.id"
+          (click)="onCategorySelect(category.id)"
+        >
+          <div class="category-icon">{{ category.icon }}</div>
+          <div class="category-info">
+            <h3 class="category-name">{{ category.name }}</h3>
+            <p class="category-description">{{ category.description }}</p>
+            <span class="category-count">{{ category.itemCount }} items</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Items -->
+  <section class="menu-items-section">
+    <div class="container">
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-wrapper">
+        <app-loading type="skeleton" [center]="true"></app-loading>
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div *ngIf="!loading" class="menu-items-grid">
+        <app-card
+          *ngFor="let item of filteredMenuItems"
+          variant="default"
+          size="md"
+          [imageUrl]="item.imageUrl"
+          [imageBadge]="item.badge"
+          [hoverable]="true"
+          [clickable]="true"
+          (cardClick)="onMenuItemClick(item)"
+          class="menu-item-card"
+        >
+          <div class="menu-item-content">
+            <!-- Item Header -->
+            <div class="item-header">
+              <h3 class="item-name">{{ item.name }}</h3>
+              <div class="item-badges">
+                <span *ngIf="item.isVegetarian" class="badge badge-success">Vegetarian</span>
+                <span *ngIf="item.isSpicy" class="badge badge-warning">Spicy 🌶️</span>
+              </div>
+            </div>
+
+            <!-- Item Description -->
+            <p class="item-description">{{ item.description }}</p>
+
+            <!-- Item Meta -->
+            <div class="item-meta">
+              <div class="restaurant-name">{{ item.restaurant }}</div>
+              <div class="preparation-time">{{ item.preparationTime }}</div>
+            </div>
+
+            <!-- Rating and Reviews -->
+            <div class="item-rating">
+              <div class="rating-stars">
+                <lucide-icon [img]="starIcon" size="16" class="star-icon"></lucide-icon>
+                <span class="rating-value">{{ item.rating }}</span>
+                <span class="review-count">({{ item.reviewCount }} reviews)</span>
+              </div>
+            </div>
+
+            <!-- Price and Actions -->
+            <div class="item-footer">
+              <div class="item-price">
+                <span class="current-price">{{ item.price | nleCurrency }}</span>
+                <span 
+                  *ngIf="item.originalPrice && item.originalPrice > item.price" 
+                  class="original-price"
+                >
+                  {{ item.originalPrice | nleCurrency }}
+                </span>
+              </div>
+
+              <!-- Add to Cart Controls -->
+              <div class="cart-controls" *ngIf="item.available">
+                <button
+                  *ngIf="getCartItemCount(item.id) === 0"
+                  class="btn btn-primary add-to-cart-btn"
+                  (click)="addToCart(item); $event.stopPropagation()"
+                >
+                  <lucide-icon [img]="plusIcon" size="16"></lucide-icon>
+                  Add to Cart
+                </button>
+
+                <div *ngIf="getCartItemCount(item.id) > 0" class="quantity-controls">
+                  <button
+                    class="btn btn-secondary quantity-btn"
+                    (click)="removeFromCart(item); $event.stopPropagation()"
+                  >
+                    <lucide-icon [img]="minusIcon" size="16"></lucide-icon>
+                  </button>
+                  <span class="quantity-display">{{ getCartItemCount(item.id) }}</span>
+                  <button
+                    class="btn btn-secondary quantity-btn"
+                    (click)="addToCart(item); $event.stopPropagation()"
+                  >
+                    <lucide-icon [img]="plusIcon" size="16"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Unavailable State -->
+              <div *ngIf="!item.available" class="unavailable-notice">
+                Currently Unavailable
+              </div>
+            </div>
+          </div>
+        </app-card>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && filteredMenuItems.length === 0" class="empty-state">
+        <div class="empty-state-content">
+          <div class="empty-state-icon">🔍</div>
+          <h3>No items found</h3>
+          <p>Try adjusting your search or filters to find what you're looking for.</p>
+          <button class="btn btn-primary" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Cart Summary -->
+  <div *ngIf="totalCartItems > 0" class="floating-cart">
+    <div class="cart-summary">
+      <div class="cart-info">
+        <span class="cart-count">{{ totalCartItems }} items</span>
+        <span class="cart-total">{{ cartTotal | nleCurrency }}</span>
+      </div>
+      <button class="btn btn-primary cart-checkout-btn" routerLink="/cart">
+        View Cart
+      </button>
+    </div>
+  </div>
+</div>

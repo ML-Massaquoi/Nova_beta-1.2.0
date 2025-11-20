@@ -1,0 +1,347 @@
+.home-container {
+  min-height: 100vh;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, var(--nova-bg-primary) 0%, var(--nova-bg-secondary) 100%);
+  padding: var(--nova-space-2xl) 0;
+  margin-bottom: var(--nova-space-2xl);
+}
+
+.hero-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--nova-space-sm);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nova-space-2xl);
+  align-items: center;
+}
+
+.hero-title {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--nova-space-md);
+  color: var(--nova-text-primary);
+}
+
+.hero-subtitle {
+  font-size: 1.125rem;
+  color: var(--nova-text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--nova-space-xl);
+}
+
+.hero-actions {
+  display: flex;
+  gap: var(--nova-space-md);
+  flex-wrap: wrap;
+}
+
+.btn-lg {
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hero-image-placeholder {
+  background: var(--nova-bg-tertiary);
+  border: 2px dashed var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--nova-text-muted);
+}
+
+/* Sections */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--nova-space-sm);
+}
+
+.section-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--nova-text-primary);
+  margin-bottom: var(--nova-space-xl);
+  text-align: center;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--nova-space-xl);
+}
+
+.view-all-link {
+  color: var(--nova-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: var(--nova-transition);
+
+  &:hover {
+    color: var(--nova-primary-dark);
+  }
+}
+
+/* Features Section */
+.features-section {
+  padding: var(--nova-space-2xl) 0;
+  background-color: var(--nova-bg-secondary);
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--nova-space-xl);
+}
+
+.feature-card {
+  text-align: center;
+  padding: var(--nova-space-xl);
+  background-color: var(--nova-bg-primary);
+  border-radius: var(--nova-radius-lg);
+  border: 1px solid var(--nova-border);
+  transition: var(--nova-transition);
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px var(--nova-shadow);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    margin-bottom: var(--nova-space-sm);
+  }
+
+  p {
+    color: var(--nova-text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.feature-icon {
+  color: var(--nova-primary);
+  margin-bottom: var(--nova-space-md);
+}
+
+/* Restaurants Section */
+.restaurants-section {
+  padding: var(--nova-space-2xl) 0;
+}
+
+.restaurants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--nova-space-xl);
+}
+
+.restaurant-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--nova-space-sm);
+}
+
+.restaurant-stats {
+  display: flex;
+  gap: var(--nova-space-md);
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--nova-text-muted);
+  font-size: 0.875rem;
+}
+
+.delivery-fee {
+  font-weight: 600;
+  color: var(--nova-success);
+  font-size: 0.875rem;
+}
+
+/* Dishes Section */
+.dishes-section {
+  padding: var(--nova-space-2xl) 0;
+  background-color: var(--nova-bg-secondary);
+}
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--nova-space-lg);
+}
+
+.dish-info {
+  padding: var(--nova-space-md);
+}
+
+.dish-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--nova-text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.dish-restaurant {
+  font-size: 0.875rem;
+  color: var(--nova-text-muted);
+  margin-bottom: var(--nova-space-sm);
+}
+
+.dish-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dish-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--nova-warning);
+  font-size: 0.875rem;
+}
+
+.dish-price {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.current-price {
+  font-weight: 600;
+  color: var(--nova-primary);
+}
+
+.original-price {
+  font-size: 0.875rem;
+  color: var(--nova-text-muted);
+  text-decoration: line-through;
+}
+
+/* CTA Section */
+.cta-section {
+  padding: var(--nova-space-2xl) 0;
+  background: linear-gradient(135deg, var(--nova-primary) 0%, var(--nova-primary-dark) 100%);
+  color: white;
+  text-align: center;
+}
+
+.cta-content {
+  h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: var(--nova-space-md);
+  }
+
+  p {
+    font-size: 1.125rem;
+    margin-bottom: var(--nova-space-xl);
+    opacity: 0.9;
+  }
+}
+
+.cta-stats {
+  display: flex;
+  justify-content: center;
+  gap: var(--nova-space-2xl);
+  margin-bottom: var(--nova-space-xl);
+
+  .stat {
+    text-align: center;
+
+    strong {
+      display: block;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    span {
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-content {
+    grid-template-columns: 1fr;
+    gap: var(--nova-space-xl);
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .section-header {
+    flex-direction: column;
+    gap: var(--nova-space-md);
+    text-align: center;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .restaurants-grid,
+  .dishes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-content h2 {
+    font-size: 2rem;
+  }
+
+  .cta-stats {
+    flex-direction: column;
+    gap: var(--nova-space-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-lg {
+    width: 100%;
+  }
+}/* Ico
+n sizes */
+.small-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.tiny-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
+.feature-icon mat-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}

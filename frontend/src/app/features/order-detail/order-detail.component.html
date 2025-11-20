@@ -1,0 +1,234 @@
+<div class="order-detail-container">
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading order details...</p>
+    </div>
+  } @else if (error()) {
+    <div class="error-state">
+      <i class="icon-alert-circle"></i>
+      <h3>Error Loading Order</h3>
+      <p>{{ error() }}</p>
+      <button class="btn btn-primary" (click)="goBack()">
+        <i class="icon-arrow-left"></i>
+        Back to Orders
+      </button>
+    </div>
+  } @else if (order()) {
+    <div class="order-detail-content">
+      <!-- Header -->
+      <div class="order-header">
+        <div class="header-left">
+          <button class="back-btn" (click)="goBack()">
+            <i class="icon-arrow-left"></i>
+          </button>
+          <div class="order-info">
+            <h1>Order #{{ order()!.id.slice(-8) }}</h1>
+            <p class="order-date">{{ order()!.createdAt | date:'full' }}</p>
+          </div>
+        </div>
+        <div class="order-status">
+          <span class="status-badge" [class]="'status-' + getStatusColor(order()!.status)">
+            <i class="icon-{{ getStatusIcon(order()!.status) }}"></i>
+            {{ formatStatus(order()!.status) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Status Timeline -->
+      <div class="status-timeline">
+        <h3>Order Progress</h3>
+        <div class="timeline">
+          @for (statusItem of order()!.statusHistory; track statusItem.timestamp) {
+            <div class="timeline-item" [class.active]="statusItem.status === order()!.status">
+              <div class="timeline-icon">
+                <i class="icon-{{ getStatusIcon(statusItem.status) }}"></i>
+              </div>
+              <div class="timeline-content">
+                <h4>{{ formatStatus(statusItem.status) }}</h4>
+                <p class="timestamp">{{ statusItem.timestamp | date:'medium' }}</p>
+                @if (statusItem.message) {
+                  <p class="message">{{ statusItem.message }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Restaurant Info -->
+      <div class="restaurant-info">
+        <div class="restaurant-card">
+          <img [src]="order()!.restaurant.image" [alt]="order()!.restaurant.name" class="restaurant-image">
+          <div class="restaurant-details">
+            <h3>{{ order()!.restaurant.name }}</h3>
+            <p class="address">{{ order()!.restaurant.address }}</p>
+            <p class="phone">{{ order()!.restaurant.phone }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="order-items">
+        <h3>Order Items</h3>
+        <div class="items-list">
+          @for (item of order()!.items; track item.id) {
+            <div class="order-item">
+              @if (item.image) {
+                <img [src]="item.image" [alt]="item.name" class="item-image">
+              }
+              <div class="item-details">
+                <h4>{{ item.name }}</h4>
+                @if (item.specialRequests) {
+                  <p class="special-requests">{{ item.specialRequests }}</p>
+                }
+                <div class="item-meta">
+                  <span class="quantity">Qty: {{ item.quantity }}</span>
+                  <span class="price">{{ item.price | nleCurrency }}</span>
+                </div>
+              </div>
+              <div class="item-total">
+                {{ item.price * item.quantity | nleCurrency }}
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>{{ (order()!.totalAmount - order()!.deliveryFee) | nleCurrency }}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>{{ order()!.deliveryFee | nleCurrency }}</span>
+          </div>
+          @if (order()!.discount && order()!.discount! > 0) {
+            <div class="summary-row discount">
+              <span>Discount ({{ order()!.promoCode }})</span>
+              <span>-{{ order()!.discount | nleCurrency }}</span>
+            </div>
+          }
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>{{ order()!.totalAmount | nleCurrency }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Information -->
+      <div class="delivery-info">
+        <h3>Delivery Information</h3>
+        <div class="delivery-details">
+          <div class="address-section">
+            <h4>Delivery Address</h4>
+            <p>{{ order()!.deliveryAddress.street }}</p>
+            <p>{{ order()!.deliveryAddress.city }}, {{ order()!.deliveryAddress.district }}</p>
+            @if (order()!.deliveryAddress.landmark) {
+              <p class="landmark">Near {{ order()!.deliveryAddress.landmark }}</p>
+            }
+            @if (order()!.deliveryAddress.instructions) {
+              <p class="instructions">{{ order()!.deliveryAddress.instructions }}</p>
+            }
+          </div>
+          
+          @if (order()!.driver && isActiveOrder()) {
+            <div class="driver-section">
+              <h4>Your Driver</h4>
+              <div class="driver-info">
+                <img [src]="order()!.driver!.photo" [alt]="order()!.driver!.name" class="driver-photo">
+                <div class="driver-details">
+                  <h5>{{ order()!.driver!.name }}</h5>
+                  <p>{{ order()!.driver!.vehicle.type | titlecase }} - {{ order()!.driver!.vehicle.model }}</p>
+                  <p class="plate">{{ order()!.driver!.vehicle.plateNumber }}</p>
+                  <div class="driver-rating">
+                    <i class="icon-star"></i>
+                    <span>{{ order()!.driver!.rating }}</span>
+                  </div>
+                </div>
+                <div class="driver-actions">
+                  <a [href]="'tel:' + order()!.driver!.phone" class="btn btn-outline-primary btn-sm">
+                    <i class="icon-phone"></i>
+                    Call
+                  </a>
+                  <button class="btn btn-outline-primary btn-sm" (click)="toggleChat()">
+                    <i class="icon-message-circle"></i>
+                    Chat
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (estimatedDeliveryTime() && isActiveOrder()) {
+            <div class="eta-section">
+              <h4>Estimated Delivery</h4>
+              <p class="eta-time">{{ estimatedDeliveryTime() | date:'shortTime' }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Special Instructions -->
+      @if (order()!.specialInstructions) {
+        <div class="special-instructions">
+          <h3>Special Instructions</h3>
+          <p>{{ order()!.specialInstructions }}</p>
+        </div>
+      }
+
+      <!-- Action Buttons -->
+      <div class="order-actions">
+        @if (canCancel()) {
+          <button class="btn btn-outline-danger" (click)="cancelOrder()">
+            <i class="icon-x"></i>
+            Cancel Order
+          </button>
+        }
+        @if (order()!.status === OrderStatus.DELIVERED) {
+          <button class="btn btn-primary" (click)="reorder()">
+            <i class="icon-repeat"></i>
+            Reorder
+          </button>
+        }
+      </div>
+
+      <!-- Chat Panel -->
+      @if (showChat()) {
+        <div class="chat-panel">
+          <div class="chat-header">
+            <h3>Chat with Driver</h3>
+            <button class="close-chat" (click)="toggleChat()">
+              <i class="icon-x"></i>
+            </button>
+          </div>
+          <div class="chat-messages">
+            @for (message of chatMessages(); track message.id) {
+              <div class="chat-message" [class.own-message]="message.senderType === 'user'">
+                <div class="message-content">
+                  <p>{{ message.message }}</p>
+                  <span class="message-time">{{ message.timestamp | date:'shortTime' }}</span>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="chat-input">
+            <input 
+              type="text" 
+              [value]="newMessage()"
+              (input)="updateNewMessage($any($event.target).value)"
+              placeholder="Type a message..."
+              (keyup.enter)="sendMessage()"
+              class="message-input">
+            <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage().trim()">
+              <i class="icon-send"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }

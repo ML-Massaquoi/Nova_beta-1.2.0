@@ -1,0 +1,55 @@
+<div 
+  class="nova-card"
+  [class]="cardClasses"
+  [attr.role]="clickable ? 'button' : null"
+  [attr.tabindex]="clickable ? '0' : null"
+  (click)="onCardClick()"
+  (keydown.enter)="onCardClick()"
+  (keydown.space)="onCardClick()"
+>
+  <!-- Card Header -->
+  <div *ngIf="hasHeader" class="card-header" [class.with-actions]="hasHeaderActions">
+    <div class="header-content">
+      <div *ngIf="icon" class="header-icon">
+        <lucide-icon [img]="icon" [size]="iconSize"></lucide-icon>
+      </div>
+      <div class="header-text">
+        <h3 *ngIf="title" class="card-title">{{ title }}</h3>
+        <p *ngIf="subtitle" class="card-subtitle">{{ subtitle }}</p>
+      </div>
+    </div>
+    <div *ngIf="hasHeaderActions" class="header-actions">
+      <ng-content select="[slot=header-actions]"></ng-content>
+    </div>
+  </div>
+
+  <!-- Card Image -->
+  <div *ngIf="imageUrl" class="card-image" [class.rounded]="!hasHeader">
+    <img 
+      [src]="imageUrl" 
+      [alt]="imageAlt || title || 'Card image'"
+      [loading]="imageLoading"
+      class="card-img"
+    />
+    <div *ngIf="imageBadge" class="image-badge">
+      {{ imageBadge }}
+    </div>
+  </div>
+
+  <!-- Card Body -->
+  <div class="card-body" [class]="'size-' + size">
+    <ng-content></ng-content>
+  </div>
+
+  <!-- Card Footer -->
+  <div *ngIf="hasFooter" class="card-footer">
+    <ng-content select="[slot=footer]"></ng-content>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="loading" class="card-loading-overlay">
+    <div class="loading-spinner">
+      <div class="loading-spinner-icon"></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+// Simple icon styles using CSS and Unicode symbols
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  line-height: 1;
+}
+
+// Navigation icons
+.icon-home::before { content: '🏠'; }
+.icon-menu::before { content: '☰'; }
+.icon-search::before { content: '🔍'; }
+.icon-user::before { content: '👤'; }
+.icon-shopping-cart::before { content: '🛒'; }
+.icon-heart::before { content: '♡'; }
+.icon-star::before { content: '⭐'; }
+.icon-settings::before { content: '⚙'; }
+
+// Action icons
+.icon-plus::before { content: '+'; }
+.icon-minus::before { content: '−'; }
+.icon-edit::before { content: '✏'; }
+.icon-edit-3::before { content: '✏'; }
+.icon-delete::before { content: '🗑'; }
+.icon-trash-2::before { content: '🗑'; }
+.icon-save::before { content: '💾'; }
+.icon-cancel::before { content: '❌'; }
+.icon-check::before { content: '✓'; }
+.icon-close::before { content: '×'; }
+.icon-x::before { content: '×'; }
+
+// Status icons
+.icon-clock::before { content: '🕐'; }
+.icon-truck::before { content: '🚚'; }
+.icon-package::before { content: '📦'; }
+.icon-check-circle::before { content: '✅'; }
+.icon-check-circle-2::before { content: '✅'; }
+.icon-x-circle::before { content: '❌'; }
+.icon-warning::before { content: '⚠'; }
+.icon-info::before { content: 'ℹ'; }
+.icon-circle::before { content: '○'; }
+
+// Communication icons
+.icon-phone::before { content: '📞'; }
+.icon-message::before { content: '💬'; }
+.icon-mail::before { content: '📧'; }
+.icon-send::before { content: '📤'; }
+
+// Location icons
+.icon-map-pin::before { content: '📍'; }
+.icon-location::before { content: '📍'; }
+.icon-navigation::before { content: '🧭'; }
+.icon-map::before { content: '🗺'; }
+
+// Food & Restaurant icons
+.icon-chef-hat::before { content: '👨‍🍳'; }
+.icon-utensils::before { content: '🍽'; }
+.icon-coffee::before { content: '☕'; }
+.icon-pizza::before { content: '🍕'; }
+
+// UI icons
+.icon-chevron-down::before { content: '▼'; }
+.icon-chevron-up::before { content: '▲'; }
+.icon-chevron-left::before { content: '◀'; }
+.icon-chevron-right::before { content: '▶'; }
+.icon-arrow-left::before { content: '←'; }
+.icon-arrow-right::before { content: '→'; }
+
+// Theme icons
+.icon-sun::before { content: '☀'; }
+.icon-moon::before { content: '🌙'; }
+.icon-monitor::before { content: '🖥'; }
+
+// Business icons
+.icon-briefcase::before { content: '💼'; }
+.icon-shopping-bag::before { content: '🛍'; }
+.icon-tag::before { content: '🏷'; }
+.icon-repeat::before { content: '🔄'; }
+.icon-eye::before { content: '👁'; }
+
+// Other icons
+.icon-eye-off::before { content: '🙈'; }
+.icon-lock::before { content: '🔒'; }
+.icon-unlock::before { content: '🔓'; }
+.icon-filter::before { content: '🔽'; }
+.icon-sort::before { content: '↕'; }
+.icon-refresh::before { content: '🔄'; }
+.icon-download::before { content: '⬇'; }
+.icon-upload::before { content: '⬆'; }
+
+// Hover effects for interactive icons
+.icon:hover {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+// Size variants
+.icon-sm {
+  font-size: 0.875rem;
+}
+
+.icon-lg {
+  font-size: 1.25rem;
+}
+
+.icon-xl {
+  font-size: 1.5rem;
+}
+
+// Color variants
+.icon-primary {
+  color: var(--primary-color);
+}
+
+.icon-secondary {
+  color: var(--text-secondary);
+}
+
+.icon-success {
+  color: var(--success-color);
+}
+
+.icon-danger {
+  color: var(--danger-color);
+}
+
+.icon-warning {
+  color: var(--warning-color);
+}

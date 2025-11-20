@@ -1,0 +1,264 @@
+<nav class="nova-nav" [class.mobile-open]="isMobileMenuOpen()">
+  <div class="nav-container">
+    <!-- Logo/Brand -->
+    <div class="nav-brand">
+      <a [routerLink]="brandRoute" class="brand-link">
+        <img *ngIf="logoUrl" [src]="logoUrl" [alt]="brandName" class="brand-logo" />
+        <span class="brand-text">{{ brandName }}</span>
+      </a>
+    </div>
+
+    <!-- Desktop Navigation -->
+    <div class="nav-menu desktop-only">
+      <div class="nav-items">
+        <ng-container *ngFor="let item of navItems">
+          <div class="nav-item" [class.has-children]="item.children?.length">
+            <a 
+              *ngIf="item.route && !item.children?.length"
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-link"
+              (click)="onNavItemClick(item)"
+            >
+              <app-icon 
+                *ngIf="item.icon" 
+                [name]="item.icon" 
+                class="nav-icon w-[18px] h-[18px]"
+              ></app-icon>
+              <span class="nav-label">{{ item.label }}</span>
+              <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+            </a>
+
+            <button 
+              *ngIf="!item.route || item.children?.length"
+              type="button"
+              class="nav-link nav-button"
+              (click)="onNavItemClick(item)"
+            >
+              <app-icon 
+                *ngIf="item.icon" 
+                [name]="item.icon" 
+                class="nav-icon w-[18px] h-[18px]"
+              ></app-icon>
+              <span class="nav-label">{{ item.label }}</span>
+              <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div *ngIf="item.children?.length" class="nav-dropdown">
+              <a 
+                *ngFor="let child of item.children"
+                [routerLink]="child.route"
+                routerLinkActive="active"
+                class="dropdown-link"
+                (click)="onNavItemClick(child)"
+              >
+                <app-icon 
+                  *ngIf="child.icon" 
+                  [name]="child.icon" 
+                  class="dropdown-icon w-4 h-4"
+                ></app-icon>
+                <span>{{ child.label }}</span>
+                <span *ngIf="child.badge" class="nav-badge">{{ child.badge }}</span>
+              </a>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="nav-actions">
+      <!-- Theme Toggle -->
+      <app-theme-toggle 
+        [compact]="true" 
+        [showLabel]="false"
+        [showDropdown]="false"
+      ></app-theme-toggle>
+
+      <!-- Cart Button -->
+      <button 
+        *ngIf="showCart"
+        type="button" 
+        class="action-button cart-button"
+        (click)="onCartClick()"
+        [attr.aria-label]="'Shopping cart with ' + cartCount + ' items'"
+      >
+        <app-icon name="shoppingCart" class="w-5 h-5"></app-icon>
+        <span *ngIf="cartCount > 0" class="cart-badge">{{ cartCount }}</span>
+      </button>
+
+      <!-- Notifications -->
+      <button 
+        *ngIf="showNotifications"
+        type="button" 
+        class="action-button notification-button"
+        (click)="onNotificationClick()"
+        [attr.aria-label]="'Notifications' + (notificationCount > 0 ? ' (' + notificationCount + ' unread)' : '')"
+      >
+        <app-icon name="bell" class="w-5 h-5"></app-icon>
+        <span *ngIf="notificationCount > 0" class="notification-badge">{{ notificationCount }}</span>
+      </button>
+
+      <!-- Auth Buttons (when not logged in) -->
+      <div *ngIf="!authService.isAuthenticated()" class="auth-buttons">
+        <button 
+          type="button" 
+          class="btn btn-outline-primary me-2"
+          (click)="showLogin()"
+        >
+          Sign In
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-primary"
+          (click)="showRegister()"
+        >
+          Sign Up
+        </button>
+      </div>
+
+      <!-- User Menu (when logged in) -->
+      <div *ngIf="authService.isAuthenticated()" class="user-menu">
+        <button 
+          type="button" 
+          class="user-button"
+          (click)="toggleUserMenu()"
+          [attr.aria-expanded]="isUserMenuOpen()"
+        >
+          <img 
+            *ngIf="authService.currentUser()?.avatar" 
+            [src]="authService.currentUser()?.avatar" 
+            [alt]="authService.getFullName()"
+            class="user-avatar"
+          />
+          <div 
+            *ngIf="!authService.currentUser()?.avatar" 
+            class="user-avatar-placeholder"
+          >
+            {{ authService.getInitials() }}
+          </div>
+          <span class="user-name desktop-only">{{ authService.getFullName() }}</span>
+        </button>
+
+        <div class="user-dropdown" [class.show]="isUserMenuOpen()">
+          <div class="user-dropdown-header">
+            <div class="user-info">
+              <div class="user-display-name">{{ authService.getFullName() }}</div>
+              <div class="user-email">{{ authService.currentUser()?.email }}</div>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item" routerLink="/profile">
+            <app-icon name="user" class="w-4 h-4 me-2"></app-icon>
+            Profile
+          </a>
+          <a href="#" class="dropdown-item" routerLink="/orders">
+            <app-icon name="shoppingCart" class="w-4 h-4 me-2"></app-icon>
+            My Orders
+          </a>
+          <a href="#" class="dropdown-item" routerLink="/addresses">
+            <app-icon name="mapPin" class="w-4 h-4 me-2"></app-icon>
+            Addresses
+          </a>
+          <a href="#" class="dropdown-item" routerLink="/settings">
+            <app-icon name="settings" class="w-4 h-4 me-2"></app-icon>
+            Settings
+          </a>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item text-danger" (click)="logout()">
+            <app-icon name="logOut" class="w-4 h-4 me-2"></app-icon>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button 
+        type="button" 
+        class="mobile-menu-toggle mobile-only"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen()"
+        aria-label="Toggle mobile menu"
+      >
+        <app-icon 
+          [name]="isMobileMenuOpen() ? 'x' : 'menu'" 
+          class="w-6 h-6"
+        ></app-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation -->
+  <div class="mobile-nav" [class.open]="isMobileMenuOpen()">
+    <div class="mobile-nav-content">
+      <div class="mobile-nav-items">
+        <ng-container *ngFor="let item of navItems">
+          <a 
+            *ngIf="item.route"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="mobile-nav-link"
+            (click)="onMobileNavClick(item)"
+          >
+            <app-icon 
+              *ngIf="item.icon" 
+              [name]="item.icon" 
+              class="mobile-nav-icon w-5 h-5"
+            ></app-icon>
+            <span class="mobile-nav-label">{{ item.label }}</span>
+            <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+          </a>
+
+          <button 
+            *ngIf="!item.route"
+            type="button"
+            class="mobile-nav-link mobile-nav-button"
+            (click)="onMobileNavClick(item)"
+          >
+            <app-icon 
+              *ngIf="item.icon" 
+              [name]="item.icon" 
+              class="mobile-nav-icon w-5 h-5"
+            ></app-icon>
+            <span class="mobile-nav-label">{{ item.label }}</span>
+            <span *ngIf="item.badge" class="nav-badge">{{ item.badge }}</span>
+          </button>
+
+          <!-- Mobile Submenu -->
+          <div *ngIf="item.children?.length" class="mobile-submenu">
+            <a 
+              *ngFor="let child of item.children"
+              [routerLink]="child.route"
+              routerLinkActive="active"
+              class="mobile-submenu-link"
+              (click)="onMobileNavClick(child)"
+            >
+              <app-icon 
+                *ngIf="child.icon" 
+                [name]="child.icon" 
+                class="mobile-submenu-icon w-[18px] h-[18px]"
+              ></app-icon>
+              <span>{{ child.label }}</span>
+              <span *ngIf="child.badge" class="nav-badge">{{ child.badge }}</span>
+            </a>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Overlay -->
+  <div 
+    *ngIf="isMobileMenuOpen()" 
+    class="mobile-overlay"
+    (click)="closeMobileMenu()"
+  ></div>
+</nav>
+
+<!-- Auth Modal -->
+<app-auth-modal 
+  #authModal
+  (loginSuccess)="onAuthSuccess()"
+  (registerSuccess)="onAuthSuccess()"
+></app-auth-modal>

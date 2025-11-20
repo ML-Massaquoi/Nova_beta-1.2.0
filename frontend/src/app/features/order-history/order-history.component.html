@@ -1,0 +1,126 @@
+<div class="order-history-container">
+  <div class="page-header">
+    <h1>Order History</h1>
+    @if (activeOrdersCount() > 0) {
+      <div class="active-orders-badge">
+        {{ activeOrdersCount() }} Active Order{{ activeOrdersCount() > 1 ? 's' : '' }}
+      </div>
+    }
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button 
+      class="filter-tab"
+      [class.active]="selectedFilter() === 'all'"
+      (click)="setFilter('all')">
+      All Orders
+    </button>
+    <button 
+      class="filter-tab"
+      [class.active]="selectedFilter() === 'active'"
+      (click)="setFilter('active')">
+      Active ({{ activeOrdersCount() }})
+    </button>
+    <button 
+      class="filter-tab"
+      [class.active]="selectedFilter() === 'completed'"
+      (click)="setFilter('completed')">
+      Completed
+    </button>
+    <button 
+      class="filter-tab"
+      [class.active]="selectedFilter() === 'cancelled'"
+      (click)="setFilter('cancelled')">
+      Cancelled
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading your orders...</p>
+    </div>
+  } @else if (filteredOrders().length === 0) {
+    <div class="empty-state">
+      <i class="icon-shopping-bag"></i>
+      <h3>No orders found</h3>
+      <p>
+        @if (selectedFilter() === 'all') {
+          You haven't placed any orders yet. Start exploring our restaurants!
+        } @else {
+          No {{ selectedFilter() }} orders found.
+        }
+      </p>
+      @if (selectedFilter() === 'all') {
+        <button class="btn btn-primary" (click)="browseRestaurants()">
+          Browse Restaurants
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of filteredOrders(); track order.id) {
+        <div class="order-card" (click)="viewOrder(order.id)">
+          <div class="order-header">
+            <div class="order-info">
+              <h3>{{ order.restaurant.name }}</h3>
+              <p class="order-id">Order #{{ order.id.slice(-8) }}</p>
+              <p class="order-date">{{ order.createdAt | date:'medium' }}</p>
+            </div>
+            <div class="order-status">
+              <span class="status-badge" [class]="'status-' + getStatusColor(order.status)">
+                <i class="icon-{{ getStatusIcon(order.status) }}"></i>
+                {{ formatStatus(order.status) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="order-items">
+            @for (item of order.items.slice(0, 3); track item.id) {
+              <div class="order-item">
+                <span class="item-name">{{ item.quantity }}x {{ item.name }}</span>
+                <span class="item-price">{{ item.price * item.quantity | nleCurrency }}</span>
+              </div>
+            }
+            @if (order.items.length > 3) {
+              <div class="more-items">
+                +{{ order.items.length - 3 }} more item{{ order.items.length - 3 > 1 ? 's' : '' }}
+              </div>
+            }
+          </div>
+
+          <div class="order-footer">
+            <div class="order-total">
+              <strong>Total: {{ order.totalAmount | nleCurrency }}</strong>
+            </div>
+            <div class="order-actions">
+              @if (order.status === 'delivered') {
+                <button 
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="reorder(order); $event.stopPropagation()">
+                  <i class="icon-repeat"></i>
+                  Reorder
+                </button>
+              }
+              @if (![OrderStatus.DELIVERED, OrderStatus.CANCELLED].includes(order.status)) {
+                <button 
+                  class="btn btn-primary btn-sm"
+                  (click)="viewOrder(order.id); $event.stopPropagation()">
+                  <i class="icon-eye"></i>
+                  Track Order
+                </button>
+              } @else {
+                <button 
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="viewOrder(order.id); $event.stopPropagation()">
+                  <i class="icon-eye"></i>
+                  View Details
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }</div>

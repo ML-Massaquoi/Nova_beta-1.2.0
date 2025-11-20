@@ -1,0 +1,50 @@
+<!-- Nova Platform - Sierra Leone Food Delivery -->
+<div class="app-container">
+  <!-- Navigation -->
+  <app-navigation
+    brandName="Nova"
+    brandRoute="/"
+    [navItems]="navItems"
+    [showCart]="true"
+    [showNotifications]="true"
+    [cartCount]="cartCount"
+    [notificationCount]="notificationCount"
+    (cartClick)="onCartClick()"
+    (notificationClick)="onNotificationClick()"
+    (navItemClick)="onNavItemClick($event)"
+  ></app-navigation>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+  <!-- Footer (optional) -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>Nova</h4>
+        <p>Sierra Leone's premier food delivery platform</p>
+      </div>
+      <div class="footer-section">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a routerLink="/">Home</a></li>
+          <li><a routerLink="/menu">Menu</a></li>
+          <li><a routerLink="/orders">Orders</a></li>
+          <li><a routerLink="/profile">Profile</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h5>Support</h5>
+        <ul>
+          <li><a href="tel:+23276123456">+232 76 123 456</a></li>
+          <li><a href="mailto:support@nova.sl">support@nova.sl</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Nova. Made with ❤️ in Sierra Leone</p>
+    </div>
+  </footer>
+</div>

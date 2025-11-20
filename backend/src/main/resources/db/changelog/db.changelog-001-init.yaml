@@ -1,0 +1,150 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-core-tables
+      author: nova
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: email, type: VARCHAR(255), constraints: { nullable: false, unique: true } }
+              - column: { name: password, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: full_name, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: profile_picture_url, type: VARCHAR(512) }
+              - column: { name: theme_preference, type: VARCHAR(32) }
+              - column: { name: role, type: VARCHAR(32), constraints: { nullable: false } }
+              - column: { name: verified, type: BOOLEAN, constraints: { nullable: false } }
+              - column: { name: phone_number, type: VARCHAR(32) }
+        - createTable:
+            tableName: user_permissions
+            columns:
+              - column: { name: user_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: permission, type: VARCHAR(64), constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addPrimaryKey:
+            tableName: user_permissions
+            columnNames: user_id, permission
+        - addForeignKeyConstraint:
+            constraintName: fk_user_permissions_user_id
+            baseTableName: user_permissions
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+        - createTable:
+            tableName: otps
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: user_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: code_hash, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: expires_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: purpose, type: VARCHAR(64), constraints: { nullable: false } }
+              - column: { name: attempts, type: INT, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            constraintName: fk_otps_user_id
+            baseTableName: otps
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+        - createTable:
+            tableName: menu_categories
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: name, type: VARCHAR(128), constraints: { nullable: false } }
+              - column: { name: slug, type: VARCHAR(128), constraints: { nullable: false, unique: true } }
+              - column: { name: description, type: VARCHAR(1024) }
+              - column: { name: sort_order, type: INT }
+        - createTable:
+            tableName: menu_items
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: category_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: name, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: description, type: VARCHAR(2048) }
+              - column: { name: price, type: "DECIMAL(10,2)", constraints: { nullable: false } }
+              - column: { name: image_url, type: VARCHAR(512) }
+              - column: { name: is_featured, type: BOOLEAN, constraints: { nullable: false } }
+              - column: { name: tags, type: jsonb }
+              - column: { name: availability_schedule, type: VARCHAR(1024) }
+              - column: { name: calories, type: INT }
+              - column: { name: spicy_level, type: INT }
+              - column: { name: sort_order, type: INT }
+        - addForeignKeyConstraint:
+            constraintName: fk_menu_items_category_id
+            baseTableName: menu_items
+            baseColumnNames: category_id
+            referencedTableName: menu_categories
+            referencedColumnNames: id
+        - createTable:
+            tableName: orders
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: user_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(32), constraints: { nullable: false } }
+              - column: { name: payment_status, type: VARCHAR(32), constraints: { nullable: false } }
+              - column: { name: total_amount, type: "DECIMAL(12,2)", constraints: { nullable: false } }
+              - column: { name: delivery_address, type: jsonb }
+              - column: { name: instructions, type: VARCHAR(1024) }
+        - addForeignKeyConstraint:
+            constraintName: fk_orders_user_id
+            baseTableName: orders
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+        - createTable:
+            tableName: order_items
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: order_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: menu_item_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: quantity, type: INT, constraints: { nullable: false } }
+              - column: { name: unit_price, type: "DECIMAL(10,2)", constraints: { nullable: false } }
+              - column: { name: notes, type: VARCHAR(512) }
+        - addForeignKeyConstraint:
+            constraintName: fk_order_items_order_id
+            baseTableName: order_items
+            baseColumnNames: order_id
+            referencedTableName: orders
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            constraintName: fk_order_items_menu_item_id
+            baseTableName: order_items
+            baseColumnNames: menu_item_id
+            referencedTableName: menu_items
+            referencedColumnNames: id
+        - createTable:
+            tableName: order_tracking
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: order_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(64), constraints: { nullable: false } }
+              - column: { name: message, type: VARCHAR(512) }
+              - column: { name: latitude, type: "DECIMAL(10,6)" }
+              - column: { name: longitude, type: "DECIMAL(10,6)" }
+              - column: { name: eta_minutes, type: INT }
+        - addForeignKeyConstraint:
+            constraintName: fk_order_tracking_order_id
+            baseTableName: order_tracking
+            baseColumnNames: order_id
+            referencedTableName: orders
+            referencedColumnNames: id
+        - createTable:
+            tableName: payments
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: order_id, type: UUID, constraints: { nullable: false } }
+              - column: { name: provider_ref, type: VARCHAR(128), constraints: { nullable: false } }

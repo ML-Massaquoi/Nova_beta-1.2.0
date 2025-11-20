@@ -1,0 +1,145 @@
+/* Nova Platform - Sierra Leone Food Delivery App Styles */
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--nova-bg-primary);
+}
+
+.main-content {
+  flex: 1;
+  padding-top: var(--nova-space-lg);
+  padding-bottom: var(--nova-space-2xl);
+}
+
+/* Footer Styles */
+.app-footer {
+  background-color: var(--nova-bg-secondary);
+  border-top: 1px solid var(--nova-border);
+  margin-top: auto;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--nova-space-2xl) var(--nova-space-sm) var(--nova-space-lg);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--nova-space-xl);
+}
+
+.footer-section {
+  h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    margin-bottom: var(--nova-space-sm);
+    background: linear-gradient(135deg, var(--nova-primary), var(--nova-primary-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--nova-text-primary);
+    margin-bottom: var(--nova-space-sm);
+  }
+
+  p {
+    color: var(--nova-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      margin-bottom: var(--nova-space-xs);
+
+      a {
+        color: var(--nova-text-secondary);
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: var(--nova-transition);
+
+        &:hover {
+          color: var(--nova-primary);
+        }
+      }
+    }
+  }
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--nova-border);
+  padding: var(--nova-space-lg) var(--nova-space-sm);
+  text-align: center;
+
+  p {
+    color: var(--nova-text-muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: var(--nova-space-md);
+    padding-bottom: var(--nova-space-xl);
+  }
+
+  .footer-content {
+    padding: var(--nova-space-xl) var(--nova-space-sm) var(--nova-space-md);
+    grid-template-columns: 1fr;
+    gap: var(--nova-space-lg);
+    text-align: center;
+  }
+
+  .footer-section {
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--nova-space-sm);
+
+      li {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+/* Print Styles */
+@media print {
+  .app-footer {
+    display: none;
+  }
+  
+  .main-content {
+    padding: 0;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .footer-section h4 {
+    background: none;
+    -webkit-text-fill-color: unset;
+    color: var(--nova-text-primary);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .footer-section a {
+    transition: none;
+  }
+}

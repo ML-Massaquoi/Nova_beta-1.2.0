@@ -1,0 +1,253 @@
+<div class="cart-container">
+  <!-- Header -->
+  <div class="cart-header">
+    <div class="container">
+      <div class="header-content">
+        <button class="back-button" routerLink="/menu">
+          <i class="icon-arrow-left"></i>
+          Continue Shopping
+        </button>
+        <h1 class="page-title">
+          <i class="icon-shopping-bag"></i>
+          Your Cart
+        </h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Empty Cart State -->
+    <div *ngIf="!cartService.hasItems()" class="empty-cart">
+      <div class="empty-cart-content">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Add some delicious items from our menu to get started!</p>
+        <a class="btn btn-primary btn-lg" routerLink="/menu">
+          Browse Menu
+        </a>
+      </div>
+    </div>
+
+    <!-- Cart Content -->
+    <div *ngIf="cartService.hasItems()" class="cart-content">
+      <div class="cart-main">
+        <!-- Free Delivery Progress -->
+        <div *ngIf="shouldShowFreeDeliveryProgress()" class="free-delivery-progress">
+          <div class="progress-header">
+            <i class="icon-map-pin"></i>
+            <span>Add {{ getRemainingForFreeDelivery() | nleCurrency }} more for free delivery!</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getFreeDeliveryProgress()"></div>
+          </div>
+        </div>
+
+        <!-- Multiple Restaurants Warning -->
+        <div *ngIf="cartService.hasMultipleRestaurants()" class="multi-restaurant-warning">
+          <div class="warning-content">
+            <span class="warning-icon">⚠️</span>
+            <div>
+              <strong>Multiple Restaurants</strong>
+              <p>Your order contains items from {{ cartService.getRestaurants().length }} different restaurants. This may affect delivery time and fees.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="cart-items">
+          <div *ngFor="let item of cartService.items()" class="cart-item">
+            <div class="item-image">
+              <img [src]="item.imageUrl" [alt]="item.name" />
+            </div>
+            
+            <div class="item-details">
+              <div class="item-header">
+                <h3 class="item-name">{{ item.name }}</h3>
+                <div class="item-badges">
+                  <span *ngIf="item.isVegetarian" class="badge badge-success">Vegetarian</span>
+                  <span *ngIf="item.isSpicy" class="badge badge-warning">Spicy 🌶️</span>
+                </div>
+              </div>
+              
+              <p class="item-restaurant">{{ item.restaurant }}</p>
+              <p class="item-price">{{ item.price | nleCurrency }} each</p>
+              
+              <!-- Special Instructions -->
+              <div class="item-instructions">
+                <textarea
+                  class="instructions-input"
+                  placeholder="Special instructions (optional)"
+                  [value]="item.specialInstructions || ''"
+                  (input)="updateItemInstructions(item, $any($event.target).value)"
+                  rows="2"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="item-actions">
+              <div class="quantity-controls">
+                <button
+                  class="quantity-btn"
+                  (click)="decreaseQuantity(item)"
+                  [attr.aria-label]="'Decrease quantity of ' + item.name"
+                >
+                  <i class="icon-minus"></i>
+                </button>
+                <span class="quantity-display">{{ item.quantity }}</span>
+                <button
+                  class="quantity-btn"
+                  (click)="increaseQuantity(item)"
+                  [attr.aria-label]="'Increase quantity of ' + item.name"
+                >
+                  <i class="icon-plus"></i>
+                </button>
+              </div>
+              
+              <div class="item-subtotal">
+                {{ getItemSubtotal(item) | nleCurrency }}
+              </div>
+              
+              <button
+                class="remove-btn"
+                (click)="removeItem(item)"
+                [attr.aria-label]="'Remove ' + item.name + ' from cart'"
+              >
+                <i class="icon-trash-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Address -->
+        <div class="delivery-section">
+          <h3 class="section-title">
+            <i class="icon-map-pin"></i>
+            Delivery Address
+          </h3>
+          <textarea
+            class="delivery-input"
+            placeholder="Enter your full delivery address..."
+            [(ngModel)]="deliveryAddress"
+            (ngModelChange)="onDeliveryAddressChange()"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Special Instructions -->
+        <div class="instructions-section">
+          <h3 class="section-title">Special Instructions</h3>
+          <textarea
+            class="instructions-input"
+            placeholder="Any special instructions for your order? (optional)"
+            [(ngModel)]="specialInstructions"
+            (ngModelChange)="onSpecialInstructionsChange()"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="promo-section">
+          <div class="promo-header">
+            <h3 class="section-title">
+              <i class="icon-tag"></i>
+              Promo Code
+            </h3>
+            <button
+              *ngIf="!showPromoInput && !cartService.promoCode()"
+              class="btn btn-ghost btn-sm"
+              (click)="togglePromoInput()"
+            >
+              Add Promo Code
+            </button>
+            <button
+              *ngIf="cartService.promoCode()"
+              class="btn btn-ghost btn-sm"
+              (click)="removePromoCode()"
+            >
+              Remove Code
+            </button>
+          </div>
+
+          <div *ngIf="showPromoInput || cartService.promoCode()" class="promo-input-section">
+            <div class="promo-input-wrapper">
+              <input
+                type="text"
+                class="promo-input"
+                placeholder="Enter promo code"
+                [(ngModel)]="promoCode"
+                [disabled]="!!cartService.promoCode()"
+              />
+              <button
+                *ngIf="!cartService.promoCode()"
+                class="btn btn-primary"
+                (click)="applyPromoCode()"
+                [disabled]="!promoCode.trim()"
+              >
+                Apply
+              </button>
+            </div>
+            <div *ngIf="promoCodeMessage" class="promo-message" [class.success]="promoCodeValid" [class.error]="!promoCodeValid">
+              {{ promoCodeMessage }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary Sidebar -->
+      <div class="order-summary">
+        <div class="summary-card">
+          <h3 class="summary-title">Order Summary</h3>
+          
+          <div class="summary-line">
+            <span>Subtotal ({{ cartService.itemCount() }} items)</span>
+            <span>{{ cartService.summary().subtotal | nleCurrency }}</span>
+          </div>
+          
+          <div class="summary-line">
+            <span>Delivery Fee</span>
+            <span [class.free-delivery]="cartService.summary().deliveryFee === 0">
+              {{ getDeliveryFeeText() }}
+            </span>
+          </div>
+          
+          <div *ngIf="cartService.summary().discount > 0" class="summary-line discount">
+            <span>Discount ({{ cartService.promoCode() }})</span>
+            <span>-{{ cartService.summary().discount | nleCurrency }}</span>
+          </div>
+          
+          <div class="summary-line">
+            <span>Tax (15% GST)</span>
+            <span>{{ cartService.summary().tax | nleCurrency }}</span>
+          </div>
+          
+          <div class="summary-divider"></div>
+          
+          <div class="summary-line total">
+            <span>Total</span>
+            <span>{{ cartService.summary().total | nleCurrency }}</span>
+          </div>
+
+          <div class="checkout-actions">
+            <button
+              class="btn btn-primary btn-lg checkout-btn"
+              [disabled]="!cartService.canCheckout() || isCheckingOut"
+              (click)="proceedToCheckout()"
+            >
+              <span *ngIf="!isCheckingOut">Proceed to Checkout</span>
+              <span *ngIf="isCheckingOut">Processing...</span>
+            </button>
+            
+            <button
+              class="btn btn-ghost clear-cart-btn"
+              (click)="clearCart()"
+              [disabled]="isCheckingOut"
+            >
+              Clear Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,378 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <div class="profile-info">
+      <div class="profile-avatar">
+        @if (authService.currentUser()?.avatar) {
+          <img 
+            [src]="authService.currentUser()!.avatar" 
+            [alt]="authService.getFullName()"
+            class="avatar-img">
+        } @else {
+          <div class="avatar-placeholder">
+            {{ authService.getInitials() }}
+          </div>
+        }
+      </div>
+      <div class="profile-details">
+        <h1>{{ authService.getFullName() }}</h1>
+        <p class="email">{{ authService.currentUser()?.email }}</p>
+        <p class="member-since">Member since {{ authService.currentUser()?.createdAt | date:'MMMM yyyy' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="profile-tabs">
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'profile'"
+      (click)="setActiveTab('profile')">
+      <i class="icon-user"></i>
+      Profile
+    </button>
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'addresses'"
+      (click)="setActiveTab('addresses')">
+      <i class="icon-map-pin"></i>
+      Addresses
+    </button>
+    <button 
+      class="tab-button"
+      [class.active]="activeTab() === 'preferences'"
+      (click)="setActiveTab('preferences')">
+      <i class="icon-settings"></i>
+      Preferences
+    </button>
+  </div>
+
+  <!-- Profile Tab -->
+  @if (activeTab() === 'profile') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>Personal Information</h2>
+        <button 
+          class="btn btn-outline-primary"
+          (click)="toggleEdit()">
+          @if (isEditing()) {
+            <i class="icon-x"></i>
+            Cancel
+          } @else {
+            <i class="icon-edit-3"></i>
+            Edit
+          }
+        </button>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input
+              id="firstName"
+              type="text"
+              class="form-control"
+              formControlName="firstName"
+              [readonly]="!isEditing()">
+            @if (getFieldError(profileForm, 'firstName')) {
+              <div class="error-message">{{ getFieldError(profileForm, 'firstName') }}</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input
+              id="lastName"
+              type="text"
+              class="form-control"
+              formControlName="lastName"
+              [readonly]="!isEditing()">
+            @if (getFieldError(profileForm, 'lastName')) {
+              <div class="error-message">{{ getFieldError(profileForm, 'lastName') }}</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              [readonly]="!isEditing()">
+            @if (getFieldError(profileForm, 'email')) {
+              <div class="error-message">{{ getFieldError(profileForm, 'email') }}</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input
+              id="phone"
+              type="tel"
+              class="form-control"
+              formControlName="phone"
+              placeholder="+232 76 123 456"
+              [readonly]="!isEditing()">
+            @if (getFieldError(profileForm, 'phone')) {
+              <div class="error-message">{{ getFieldError(profileForm, 'phone') }}</div>
+            }
+          </div>
+        </div>
+
+        @if (isEditing()) {
+          <div class="form-actions">
+            <button 
+              type="submit" 
+              class="btn btn-primary"
+              [disabled]="profileForm.invalid || isLoading()">
+              @if (isLoading()) {
+                <div class="spinner"></div>
+                Saving...
+              } @else {
+                <i class="icon-save"></i>
+                Save Changes
+              }
+            </button>
+          </div>
+        }
+      </form>
+    </div>
+  }
+
+  <!-- Addresses Tab -->
+  @if (activeTab() === 'addresses') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>Delivery Addresses</h2>
+        <button 
+          class="btn btn-primary"
+          (click)="showAddAddress()">
+          <i class="icon-plus"></i>
+          Add Address
+        </button>
+      </div>
+
+      @if (authService.currentUser()?.addresses?.length) {
+        <div class="addresses-list">
+          @for (address of authService.currentUser()!.addresses!; track address.id) {
+            <div class="address-card">
+              <div class="address-header">
+                <div class="address-type">
+                  <i class="icon-{{ address.type === 'home' ? 'home' : address.type === 'work' ? 'briefcase' : 'map-pin' }}"></i>
+                  {{ address.type | titlecase }}
+                  @if (address.isDefault) {
+                    <span class="default-badge">Default</span>
+                  }
+                </div>
+                <div class="address-actions">
+                  <button 
+                    class="btn-icon"
+                    (click)="editAddress(address.id)">
+                    <i class="icon-edit-3"></i>
+                  </button>
+                  <button 
+                    class="btn-icon btn-danger"
+                    (click)="deleteAddress(address.id)">
+                    <i class="icon-trash-2"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="address-details">
+                <p>{{ address.street }}</p>
+                <p>{{ address.city }}, {{ address.state }} {{ address.zipCode }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state">
+          <i class="icon-map-pin"></i>
+          <h3>No addresses added</h3>
+          <p>Add your delivery addresses to make ordering faster</p>
+        </div>
+      }
+
+      <!-- Address Form Modal -->
+      @if (showAddressForm()) {
+        <div class="modal-overlay" (click)="cancelAddressForm()">
+          <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3>{{ editingAddressId() ? 'Edit' : 'Add' }} Address</h3>
+              <button class="btn-close" (click)="cancelAddressForm()">
+                <i class="icon-x"></i>
+              </button>
+            </div>
+            
+            <form [formGroup]="addressForm" (ngSubmit)="saveAddress()">
+              <div class="modal-body">
+                <div class="form-group">
+                  <label for="addressType">Address Type</label>
+                  <select id="addressType" class="form-control" formControlName="type">
+                    <option value="home">Home</option>
+                    <option value="work">Work</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="street">Street Address</label>
+                  <input
+                    id="street"
+                    type="text"
+                    class="form-control"
+                    formControlName="street"
+                    placeholder="Enter street address">
+                  @if (getFieldError(addressForm, 'street')) {
+                    <div class="error-message">{{ getFieldError(addressForm, 'street') }}</div>
+                  }
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="city">City</label>
+                    <input
+                      id="city"
+                      type="text"
+                      class="form-control"
+                      formControlName="city"
+                      placeholder="Freetown">
+                    @if (getFieldError(addressForm, 'city')) {
+                      <div class="error-message">{{ getFieldError(addressForm, 'city') }}</div>
+                    }
+                  </div>
+
+                  <div class="form-group">
+                    <label for="state">State/Region</label>
+                    <input
+                      id="state"
+                      type="text"
+                      class="form-control"
+                      formControlName="state"
+                      placeholder="Western Area">
+                    @if (getFieldError(addressForm, 'state')) {
+                      <div class="error-message">{{ getFieldError(addressForm, 'state') }}</div>
+                    }
+                  </div>
+
+                  <div class="form-group">
+                    <label for="zipCode">Postal Code</label>
+                    <input
+                      id="zipCode"
+                      type="text"
+                      class="form-control"
+                      formControlName="zipCode"
+                      placeholder="00000">
+                    @if (getFieldError(addressForm, 'zipCode')) {
+                      <div class="error-message">{{ getFieldError(addressForm, 'zipCode') }}</div>
+                    }
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      formControlName="isDefault">
+                    <span class="checkmark"></span>
+                    Set as default address
+                  </label>
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button 
+                  type="button" 
+                  class="btn btn-secondary"
+                  (click)="cancelAddressForm()">
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  class="btn btn-primary"
+                  [disabled]="addressForm.invalid || isLoading()">
+                  @if (isLoading()) {
+                    <div class="spinner"></div>
+                    Saving...
+                  } @else {
+                    {{ editingAddressId() ? 'Update' : 'Add' }} Address
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Preferences Tab -->
+  @if (activeTab() === 'preferences') {
+    <div class="tab-content">
+      <div class="section-header">
+        <h2>Preferences</h2>
+      </div>
+
+      <form [formGroup]="preferencesForm" (ngSubmit)="savePreferences()">
+        <div class="preferences-section">
+          <h3>Notifications</h3>
+          <div class="preference-group">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                formControlName="emailNotifications">
+              <span class="checkmark"></span>
+              Email notifications
+              <small>Receive order updates and promotions via email</small>
+            </label>
+
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                formControlName="smsNotifications">
+              <span class="checkmark"></span>
+              SMS notifications
+              <small>Receive order updates via text message</small>
+            </label>
+
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                formControlName="pushNotifications">
+              <span class="checkmark"></span>
+              Push notifications
+              <small>Receive notifications in your browser</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="preferences-section">
+          <h3>Language</h3>
+          <div class="form-group">
+            <select class="form-control" formControlName="language">
+              <option value="en">English</option>
+              <option value="kri">Krio</option>
+              <option value="men">Mende</option>
+              <option value="tem">Temne</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="preferencesForm.invalid || isLoading()">
+            @if (isLoading()) {
+              <div class="spinner"></div>
+              Saving...
+            } @else {
+              <i class="icon-save"></i>
+              Save Preferences
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

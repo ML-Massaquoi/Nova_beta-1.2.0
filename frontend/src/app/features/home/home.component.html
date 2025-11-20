@@ -1,0 +1,183 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          Delicious Food Delivered to Your Door in 
+          <span class="text-gradient">Sierra Leone</span>
+        </h1>
+        <p class="hero-subtitle">
+          Order from your favorite restaurants and get fresh, hot meals delivered fast. 
+          Supporting local businesses across Freetown and beyond.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" routerLink="/menu">
+            Order Now
+          </a>
+          <a class="btn btn-secondary btn-lg" routerLink="/restaurants">
+            Browse Restaurants
+          </a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <div class="hero-image-placeholder">
+          <p>🍽️ Sierra Leone Cuisine</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="container">
+      <h2 class="section-title">Why Choose Nova?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <mat-icon>{{ truckIcon }}</mat-icon>
+          </div>
+          <h3>Fast Delivery</h3>
+          <p>Get your food delivered in 30 minutes or less across Freetown</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <mat-icon>{{ shieldIcon }}</mat-icon>
+          </div>
+          <h3>Safe & Secure</h3>
+          <p>Contactless delivery and secure payments in Sierra Leone Leones</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <mat-icon>{{ starIcon }}</mat-icon>
+          </div>
+          <h3>Quality Food</h3>
+          <p>Partner with the best local restaurants and food vendors</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <mat-icon>{{ clockIcon }}</mat-icon>
+          </div>
+          <h3>24/7 Service</h3>
+          <p>Order anytime, anywhere in Sierra Leone</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Restaurants -->
+  <section class="restaurants-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Featured Restaurants</h2>
+        <a routerLink="/restaurants" class="view-all-link">View All</a>
+      </div>
+      
+      <div class="restaurants-grid">
+        <app-card
+          *ngFor="let restaurant of featuredRestaurants"
+          variant="default"
+          size="md"
+          [title]="restaurant.name"
+          [subtitle]="restaurant.cuisine"
+          [imageUrl]="restaurant.imageUrl"
+          [imageBadge]="restaurant.featured ? 'Featured' : undefined"
+          [hoverable]="true"
+          [clickable]="true"
+          (cardClick)="onRestaurantClick(restaurant)"
+        >
+          <div class="restaurant-info">
+            <div class="restaurant-stats">
+              <div class="stat">
+                <mat-icon class="small-icon">{{ starIcon }}</mat-icon>
+                <span>{{ restaurant.rating }}</span>
+              </div>
+              <div class="stat">
+                <mat-icon class="small-icon">{{ clockIcon }}</mat-icon>
+                <span>{{ restaurant.deliveryTime }}</span>
+              </div>
+            </div>
+            <div class="delivery-fee">
+              <span *ngIf="restaurant.deliveryFee === 0; else paidDelivery">
+                Free Delivery
+              </span>
+              <ng-template #paidDelivery>
+                {{ restaurant.deliveryFee | nleCurrency }}
+              </ng-template>
+            </div>
+          </div>
+        </app-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Dishes -->
+  <section class="dishes-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Popular Dishes</h2>
+        <a routerLink="/menu" class="view-all-link">View Menu</a>
+      </div>
+      
+      <div class="dishes-grid">
+        <app-card
+          *ngFor="let dish of popularDishes"
+          variant="default"
+          size="sm"
+          [imageUrl]="dish.imageUrl"
+          [imageBadge]="dish.badge"
+          [hoverable]="true"
+          [clickable]="true"
+          (cardClick)="onDishClick(dish)"
+        >
+          <div class="dish-info">
+            <h4 class="dish-name">{{ dish.name }}</h4>
+            <p class="dish-restaurant">{{ dish.restaurant }}</p>
+            <div class="dish-footer">
+              <div class="dish-rating">
+                <mat-icon class="tiny-icon">{{ starIcon }}</mat-icon>
+                <span>{{ dish.rating }}</span>
+              </div>
+              <div class="dish-price">
+                <span class="current-price">{{ dish.price | nleCurrency }}</span>
+                <span 
+                  *ngIf="dish.originalPrice && dish.originalPrice > dish.price" 
+                  class="original-price"
+                >
+                  {{ dish.originalPrice | nleCurrency }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </app-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Ready to Order?</h2>
+        <p>Join thousands of satisfied customers across Sierra Leone</p>
+        <div class="cta-stats">
+          <div class="stat">
+            <strong>500+</strong>
+            <span>Restaurants</span>
+          </div>
+          <div class="stat">
+            <strong>10,000+</strong>
+            <span>Happy Customers</span>
+          </div>
+          <div class="stat">
+            <strong>50,000+</strong>
+            <span>Orders Delivered</span>
+          </div>
+        </div>
+        <a class="btn btn-primary btn-lg" routerLink="/menu">
+          Start Ordering Now
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

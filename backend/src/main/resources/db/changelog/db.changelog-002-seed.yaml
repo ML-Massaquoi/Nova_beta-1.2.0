@@ -1,0 +1,136 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-data
+      author: nova
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, value: "550e8400-e29b-41d4-a716-446655440000" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: email, value: "admin@nova.app" }
+              - column: { name: password, value: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi" }
+              - column: { name: full_name, value: "Nova Admin" }
+              - column: { name: theme_preference, value: "light" }
+              - column: { name: role, value: "ROLE_ADMIN" }
+              - column: { name: verified, valueBoolean: true }
+              - column: { name: phone_number, value: "+1234567890" }
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: id, value: "550e8400-e29b-41d4-a716-446655440001" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: email, value: "user@nova.app" }
+              - column: { name: password, value: "$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi" }
+              - column: { name: full_name, value: "Test User" }
+              - column: { name: theme_preference, value: "light" }
+              - column: { name: role, value: "ROLE_USER" }
+              - column: { name: verified, valueBoolean: true }
+              - column: { name: phone_number, value: "+1234567891" }
+        - insert:
+            tableName: menu_categories
+            columns:
+              - column: { name: id, value: "660e8400-e29b-41d4-a716-446655440000" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: name, value: "Appetizers" }
+              - column: { name: slug, value: "appetizers" }
+              - column: { name: description, value: "Start your meal with our delicious appetizers" }
+              - column: { name: sort_order, valueNumeric: 1 }
+        - insert:
+            tableName: menu_categories
+            columns:
+              - column: { name: id, value: "660e8400-e29b-41d4-a716-446655440001" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: name, value: "Main Courses" }
+              - column: { name: slug, value: "main-courses" }
+              - column: { name: description, value: "Hearty main dishes to satisfy your hunger" }
+              - column: { name: sort_order, valueNumeric: 2 }
+        - insert:
+            tableName: menu_categories
+            columns:
+              - column: { name: id, value: "660e8400-e29b-41d4-a716-446655440002" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: name, value: "Desserts" }
+              - column: { name: slug, value: "desserts" }
+              - column: { name: description, value: "Sweet treats to end your meal" }
+              - column: { name: sort_order, valueNumeric: 3 }
+        - insert:
+            tableName: menu_items
+            columns:
+              - column: { name: id, value: "770e8400-e29b-41d4-a716-446655440000" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: category_id, value: "660e8400-e29b-41d4-a716-446655440000" }
+              - column: { name: name, value: "Buffalo Wings" }
+              - column: { name: description, value: "Crispy chicken wings tossed in spicy buffalo sauce" }
+              - column: { name: price, valueNumeric: 12.99 }
+              - column: { name: is_featured, valueBoolean: true }
+              - column: { name: tags, value: '["spicy", "chicken", "wings"]' }
+              - column: { name: calories, valueNumeric: 450 }
+              - column: { name: spicy_level, valueNumeric: 3 }
+              - column: { name: sort_order, valueNumeric: 1 }
+        - insert:
+            tableName: menu_items
+            columns:
+              - column: { name: id, value: "770e8400-e29b-41d4-a716-446655440001" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: category_id, value: "660e8400-e29b-41d4-a716-446655440000" }
+              - column: { name: name, value: "Mozzarella Sticks" }
+              - column: { name: description, value: "Golden fried mozzarella with marinara sauce" }
+              - column: { name: price, valueNumeric: 8.99 }
+              - column: { name: is_featured, valueBoolean: false }
+              - column: { name: tags, value: '["cheese", "fried", "vegetarian"]' }
+              - column: { name: calories, valueNumeric: 320 }
+              - column: { name: spicy_level, valueNumeric: 0 }
+              - column: { name: sort_order, valueNumeric: 2 }
+        - insert:
+            tableName: menu_items
+            columns:
+              - column: { name: id, value: "770e8400-e29b-41d4-a716-446655440002" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: category_id, value: "660e8400-e29b-41d4-a716-446655440001" }
+              - column: { name: name, value: "Grilled Salmon" }
+              - column: { name: description, value: "Fresh Atlantic salmon with lemon herb butter" }
+              - column: { name: price, valueNumeric: 24.99 }
+              - column: { name: is_featured, valueBoolean: true }
+              - column: { name: tags, value: '["fish", "healthy", "grilled"]' }
+              - column: { name: calories, valueNumeric: 380 }
+              - column: { name: spicy_level, valueNumeric: 0 }
+              - column: { name: sort_order, valueNumeric: 1 }
+        - insert:
+            tableName: menu_items
+            columns:
+              - column: { name: id, value: "770e8400-e29b-41d4-a716-446655440003" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: category_id, value: "660e8400-e29b-41d4-a716-446655440001" }
+              - column: { name: name, value: "Beef Burger" }
+              - column: { name: description, value: "Juicy beef patty with lettuce, tomato, and special sauce" }
+              - column: { name: price, valueNumeric: 16.99 }
+              - column: { name: is_featured, valueBoolean: true }
+              - column: { name: tags, value: '["beef", "burger", "classic"]' }
+              - column: { name: calories, valueNumeric: 650 }
+              - column: { name: spicy_level, valueNumeric: 1 }
+              - column: { name: sort_order, valueNumeric: 2 }
+        - insert:
+            tableName: menu_items
+            columns:
+              - column: { name: id, value: "770e8400-e29b-41d4-a716-446655440004" }
+              - column: { name: created_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: updated_at, valueDate: "2024-01-01T00:00:00" }
+              - column: { name: category_id, value: "660e8400-e29b-41d4-a716-446655440002" }
+              - column: { name: name, value: "Chocolate Cake" }
+              - column: { name: description, value: "Rich chocolate cake with chocolate ganache" }
+              - column: { name: price, valueNumeric: 7.99 }
+              - column: { name: is_featured, valueBoolean: false }
+              - column: { name: tags, value: '["chocolate", "cake", "sweet"]' }
+              - column: { name: calories, valueNumeric: 420 }
+              - column: { name: spicy_level, valueNumeric: 0 }
+              - column: { name: sort_order, valueNumeric: 1 }
