@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-add-review-visibility-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: reviews
+            columns:
+              - column:
+                  name: is_visible
+                  type: BOOLEAN
+                  defaultValueBoolean: TRUE # Set a default value if needed
+                  constraints:
+                    nullable: false 

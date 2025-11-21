@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-add-review-menuitem-fk-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: reviews
+            columns:
+              - column:
+                  name: menu_item_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_review_menu_item
+            baseTableName: reviews
+            baseColumnNames: menu_item_id
+            referencedTableName: menu_items
+            referencedColumnNames: id
+            onDelete: CASCADE

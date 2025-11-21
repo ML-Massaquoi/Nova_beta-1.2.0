@@ -2,5 +2,18 @@ databaseChangeLog:
   - include:
       file: db/changelog/db.changelog-001-init.yaml
   - include:
-      file: db/changelog/db.changelog-002-seed.yaml
-
+      file: db/changelog/db.changelog-002-add-notification-message.yaml
+  - include:
+      file: db/changelog/db.changelog-003-add-notification-payload.yaml
+  - include:
+      file: db/changelog/db.changelog-004-add-notification-title.yaml
+  - include:
+      file: db/changelog/db.changelog-005-add-review-visibility.yaml
+  - include:
+      file: db/changelog/db.changelog-006-add-review-menuitem-fk.yaml
+  - include:
+      file: db/changelog/db.changelog-007-add-review-user-fk.yaml
+  - include:
+      file: db/changelog/db.changelog-008-add-user-permissions-column.yaml
+  - include:
+      file: db/changelog/db.changelog-003-order-updates.yaml

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-add-user-permissions-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: user_permissions
+            columns:
+              - column:
+                  name: permissions
+                  type: VARCHAR(255) # Match the type expected by your Java entity
+                  constraints:
+                    nullable: false 

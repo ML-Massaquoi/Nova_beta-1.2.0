@@ -1,9 +1,10 @@
-import { Component, Input, Output, EventEmitter, signal, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 import { AuthModalComponent } from '../auth/auth-modal.component';
 import { AuthService } from '../../../core/services/auth.service';
+import { CartService } from '../../../core/services/cart.service';
 import { IconComponent } from '../icon/icon.component';
 
 export interface NavItem {
@@ -586,6 +587,8 @@ export class NavigationComponent {
   // Getters for signals
   isMobileMenuOpen = this._isMobileMenuOpen.asReadonly();
   isUserMenuOpen = this._isUserMenuOpen.asReadonly();
+
+  public readonly cartService = inject(CartService);
 
   constructor(public authService: AuthService) {}
 

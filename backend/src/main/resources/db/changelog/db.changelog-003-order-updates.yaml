@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-order-number
+      author: nova
+      changes:
+        - addColumn:
+            tableName: orders
+            columns:
+              - column:
+                  name: order_number
+                  type: VARCHAR(50)
+                  constraints:
+                    unique: true
+        - createIndex:
+            indexName: idx_orders_order_number
+            tableName: orders
+            columns:
+              - column:
+                  name: order_number

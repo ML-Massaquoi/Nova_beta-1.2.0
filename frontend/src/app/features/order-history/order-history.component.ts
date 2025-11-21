@@ -1,133 +1,87 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { OrderTrackingService } from '../../core/services/order-tracking.service';
-import { Order, OrderStatus } from '../../core/models/order.model';
-import { NleCurrencyPipe } from '../../shared/pipes/currency.pipe';
+import { RouterModule } from '@angular/router';
+import { OrderService, OrderResponse, OrderStatus } from '../../core/services/order.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-order-history',
   standalone: true,
-  imports: [CommonModule, NleCurrencyPipe],
+  imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './order-history.component.html',
   styleUrl: './order-history.component.scss'
 })
 export class OrderHistoryComponent implements OnInit {
-  OrderStatus = OrderStatus;
+  private readonly orderService = inject(OrderService);
   
-  orders = signal<Order[]>([]);
-  loading = signal(true);
-  selectedFilter = signal<'all' | 'active' | 'completed' | 'cancelled'>('all');
-  
-  filteredOrders = computed(() => {
-    const allOrders = this.orders();
-    const filter = this.selectedFilter();
-    
-    switch (filter) {
-      case 'active':
-        return allOrders.filter(order => 
-          ![OrderStatus.DELIVERED, OrderStatus.CANCELLED].includes(order.status)
-        );
-      case 'completed':
-        return allOrders.filter(order => order.status === OrderStatus.DELIVERED);
-      case 'cancelled':
-        return allOrders.filter(order => order.status === OrderStatus.CANCELLED);
-      default:
-        return allOrders;
-    }
-  });
-  
-  activeOrdersCount = computed(() => 
-    this.orders().filter(order => 
-      ![OrderStatus.DELIVERED, OrderStatus.CANCELLED].includes(order.status)
-    ).length
-  );
-
-  constructor(
-    private orderTrackingService: OrderTrackingService,
-    private router: Router
-  ) {}
+  orders = signal<OrderResponse[]>([]);
+  isLoading = signal(true);
+  error = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.loadOrderHistory();
+    this.loadOrders();
   }
 
-  loadOrderHistory(): void {
-    this.loading.set(true);
-    // In a real app, get userId from auth service
-    const userId = 'current-user-id';
+  loadOrders(): void {
+    this.isLoading.set(true);
+    this.error.set(null);
     
-    this.orderTrackingService.getOrderHistory(userId).subscribe({
-      next: (orders) => {
-        this.orders.set(orders);
-        this.loading.set(false);
+    this.orderService.getMyOrders().subscribe({
+      next: (response) => {
+        this.orders.set(response.content);
+        this.isLoading.set(false);
       },
-      error: (error) => {
-        console.error('Failed to load order history:', error);
-        this.loading.set(false);
+      error: (err) => {
+        this.error.set('Failed to load orders');
+        this.isLoading.set(false);
+        console.error('Error loading orders:', err);
       }
     });
   }
 
-  setFilter(filter: 'all' | 'active' | 'completed' | 'cancelled'): void {
-    this.selectedFilter.set(filter);
-  }
-
-  viewOrder(orderId: string): void {
-    this.router.navigate(['/orders', orderId]);
-  }
-
-  reorder(order: Order): void {
-    this.orderTrackingService.reorder(order.id).subscribe({
-      next: (newOrder) => {
-        this.router.navigate(['/orders', newOrder.id]);
+  cancelOrder(orderId: string): void {
+    this.orderService.cancelOrder(orderId, 'Cancelled by user').subscribe({
+      next: () => {
+        this.loadOrders(); // Reload orders
       },
-      error: (error) => {
-        console.error('Failed to reorder:', error);
+      error: (err) => {
+        console.error('Error cancelling order:', err);
       }
     });
   }
 
-  getStatusColor(status: OrderStatus): string {
-    switch (status) {
-      case OrderStatus.CONFIRMED:
-      case OrderStatus.IN_PREPARATION:
-      case OrderStatus.READY_FOR_PICKUP:
-      case OrderStatus.OUT_FOR_DELIVERY:
-        return 'primary';
-      case OrderStatus.DELIVERED:
-        return 'success';
-      case OrderStatus.CANCELLED:
-        return 'danger';
-      default:
-        return 'secondary';
-    }
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 
-  getStatusIcon(status: OrderStatus): string {
-    switch (status) {
-      case OrderStatus.CONFIRMED:
-        return 'check-circle';
-      case OrderStatus.IN_PREPARATION:
-        return 'chef-hat';
-      case OrderStatus.READY_FOR_PICKUP:
-        return 'package';
-      case OrderStatus.OUT_FOR_DELIVERY:
-        return 'truck';
-      case OrderStatus.DELIVERED:
-        return 'check-circle-2';
-      case OrderStatus.CANCELLED:
-        return 'x-circle';
-      default:
-        return 'circle';
-    }
+  formatPrice(price: number): string {
+    return price.toLocaleString();
   }
 
-  formatStatus(status: OrderStatus): string {
-    return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  getStatusLabel(status: OrderStatus): string {
+    const labels: Record<OrderStatus, string> = {
+      [OrderStatus.AWAITING_APPROVAL]: 'Awaiting Approval',
+      [OrderStatus.APPROVED]: 'Approved',
+      [OrderStatus.CONFIRMED]: 'Confirmed',
+      [OrderStatus.PREPARING]: 'Preparing',
+      [OrderStatus.READY_FOR_PICKUP]: 'Ready',
+      [OrderStatus.OUT_FOR_DELIVERY]: 'On the way',
+      [OrderStatus.DELIVERED]: 'Delivered',
+      [OrderStatus.CANCELLED]: 'Cancelled',
+      [OrderStatus.REJECTED]: 'Rejected'
+    };
+    return labels[status] || status;
   }
 
-  browseRestaurants(): void {
-    this.router.navigate(['/menu']);
+  canCancelOrder(status: OrderStatus): boolean {
+    return status === OrderStatus.AWAITING_APPROVAL || 
+           status === OrderStatus.APPROVED || 
+           status === OrderStatus.CONFIRMED;
   }
 }

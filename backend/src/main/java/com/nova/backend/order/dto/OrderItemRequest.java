@@ -1,14 +1,17 @@
 package com.nova.backend.order.dto;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 public record OrderItemRequest(
         @NotNull UUID menuItemId,
-        @Min(1) int quantity,
+        @NotBlank String name,
+        @NotNull @Min(1) Integer quantity,
+        @NotNull BigDecimal unitPrice,
         String notes
 ) {
 }
-

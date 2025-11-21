@@ -1,237 +1,147 @@
 <div class="order-tracking-container">
-  @if (currentOrder(); as order) {
-    <!-- Order Header -->
-    <div class="order-header">
-      <div class="order-info">
-        <h1>Order #{{ order.id.slice(-8) }}</h1>
-        <p class="order-date">{{ order.createdAt | date:'medium' }}</p>
-      </div>
-      <div class="order-actions">
-        @if (canCancel()) {
-          <button class="btn btn-outline-danger" (click)="showCancelOrderDialog()">
-            Cancel Order
-          </button>
-        }
-        @if (order.status === 'delivered') {
-          <button class="btn btn-primary" (click)="reorderItems()">
-            Reorder
-          </button>
-        }
-      </div>
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="btn btn-outline-secondary back-btn" (click)="goBack()">
+        <app-icon name="arrow-left"></app-icon>
+        Back to Order
+      </button>
+      <h1>Track Your Order</h1>
     </div>
 
-    <!-- Order Status Progress -->
-    <div class="status-progress">
-      <div class="status-message">
-        <h2>{{ getStatusMessage() }}</h2>
-        @if (estimatedDeliveryTime()) {
-          <p class="eta">Estimated delivery: {{ formatTimeRemaining() }}</p>
-        }
-      </div>
-      
-      <div class="progress-steps">
-        @for (step of statusSteps; track step.status; let i = $index) {
-          <div class="step" [class]="getStepClass(i)">
-            <div class="step-icon">
-              <i class="icon-{{ step.icon }}"></i>
-            </div>
-            <div class="step-content">
-              <h3>{{ step.label }}</h3>
-              @if (order.statusHistory) {
-                @for (history of order.statusHistory; track history.timestamp) {
-                  @if (history.status === step.status) {
-                    <p class="step-time">{{ history.timestamp | date:'short' }}</p>
-                  }
-                }
-              }
-            </div>
-            @if (i < statusSteps.length - 1) {
-              <div class="step-connector"></div>
-            }
-          </div>
-        }
-      </div>
+    <!-- Loading State -->
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading tracking information...</p>
     </div>
 
-    <!-- Driver Information -->
-    @if (order.status === 'out_for_delivery' && order.driver) {
-      <div class="driver-info">
-        <div class="driver-card">
-          <img [src]="order.driver.photo" [alt]="order.driver.name" class="driver-photo">
-          <div class="driver-details">
-            <h3>{{ order.driver.name }}</h3>
-            <p>{{ order.driver.vehicle.type | titlecase }} - {{ order.driver.vehicle.model }}</p>
-            <p class="plate-number">{{ order.driver.vehicle.plateNumber }}</p>
-            <div class="driver-rating">
-              @for (star of [1,2,3,4,5]; track star) {
-                <i class="icon-star" [class.filled]="star <= order.driver.rating"></i>
-              }
-              <span>{{ order.driver.rating }}/5</span>
-            </div>
-          </div>
-          <div class="driver-actions">
-            <button class="btn btn-outline-primary" (click)="callDriver()">
-              <i class="icon-phone"></i>
-              Call
-            </button>
-            <button class="btn btn-outline-primary" (click)="toggleChat()">
-              <i class="icon-message"></i>
-              Chat
-            </button>
-          </div>
-        </div>
-        
-        <!-- Live Map (placeholder for map integration) -->
-        <div class="delivery-map">
-          <div class="map-placeholder">
-            <i class="icon-map"></i>
-            <p>Live tracking map will be integrated here</p>
-            @if (driverLocation()) {
-              <p class="location-info">
-                Driver location: {{ driverLocation()?.latitude }}, {{ driverLocation()?.longitude }}
-              </p>
-            }
-          </div>
-        </div>
-      </div>
-    }
-
-    <!-- Order Items -->
-    <div class="order-items">
-      <h3>Order Items</h3>
-      <div class="items-list">
-        @for (item of order.items; track item.id) {
-          <div class="order-item">
-            @if (item.image) {
-              <img [src]="item.image" [alt]="item.name" class="item-image">
-            }
-            <div class="item-details">
-              <h4>{{ item.name }}</h4>
-              @if (item.specialRequests) {
-                <p class="special-requests">{{ item.specialRequests }}</p>
-              }
-            </div>
-            <div class="item-quantity">{{ item.quantity }}x</div>
-            <div class="item-price">{{ item.price * item.quantity | currency:'NLE':'symbol':'1.0-0' }}</div>
-          </div>
-        }
-      </div>
-      
-      <div class="order-summary">
-        <div class="summary-row">
-          <span>Subtotal</span>
-          <span>{{ (order.totalAmount - order.deliveryFee) | currency:'NLE':'symbol':'1.0-0' }}</span>
-        </div>
-        <div class="summary-row">
-          <span>Delivery Fee</span>
-          <span>{{ order.deliveryFee | currency:'NLE':'symbol':'1.0-0' }}</span>
-        </div>
-        @if (order.discount) {
-          <div class="summary-row discount">
-            <span>Discount</span>
-            <span>-{{ order.discount | currency:'NLE':'symbol':'1.0-0' }}</span>
-          </div>
-        }
-        <div class="summary-row total">
-          <span>Total</span>
-          <span>{{ order.totalAmount | currency:'NLE':'symbol':'1.0-0' }}</span>
-        </div>
-      </div>
+    <!-- Error State -->
+    <div *ngIf="error()" class="error-state">
+      <div class="error-icon">⚠️</div>
+      <h2>{{ error() }}</h2>
+      <button class="btn btn-primary" (click)="loadOrderAndTracking(route.snapshot.paramMap.get('id')!)">
+        Try Again
+      </button>
     </div>
 
-    <!-- Delivery Address -->
-    <div class="delivery-address">
-      <h3>Delivery Address</h3>
-      <div class="address-card">
-        <i class="icon-location"></i>
-        <div class="address-details">
-          <p>{{ order.deliveryAddress.street }}</p>
-          <p>{{ order.deliveryAddress.city }}, {{ order.deliveryAddress.district }}</p>
-          @if (order.deliveryAddress.landmark) {
-            <p class="landmark">Near {{ order.deliveryAddress.landmark }}</p>
-          }
-          @if (order.specialInstructions) {
-            <p class="instructions">{{ order.specialInstructions }}</p>
-          }
-        </div>
-      </div>
-    </div>
+    <!-- Tracking Content -->
+    <div *ngIf="!isLoading() && !error() && order()" class="tracking-content">
+      <div class="row">
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+          <div class="card order-summary-card">
+            <div class="card-header">
+              <h4>Order Summary</h4>
+            </div>
+            <div class="card-body">
+              <div class="order-info">
+                <h5>{{ order()!.orderNumber }}</h5>
+                <p class="order-date">{{ formatDate(order()!.createdAt) }}</p>
+                <span class="status-badge" [class]="'badge bg-' + getStatusColor(order()!.status)">
+                  {{ getStatusLabel(order()!.status) }}
+                </span>
+              </div>
 
-    <!-- Chat Panel -->
-    @if (showChat()) {
-      <div class="chat-panel">
-        <div class="chat-header">
-          <h3>Chat with {{ order.driver?.name || 'Support' }}</h3>
-          <button class="btn-close" (click)="toggleChat()">
-            <i class="icon-x"></i>
-          </button>
-        </div>
-        
-        <div class="chat-messages">
-          @for (message of chatMessages(); track message.id) {
-            <div class="message" [class]="message.senderType">
-              <div class="message-content">
-                <p>{{ message.message }}</p>
-                <span class="message-time">{{ message.timestamp | date:'short' }}</span>
+              <div class="order-items">
+                <h6>Items ({{ order()!.items.length }})</h6>
+                <div *ngFor="let item of order()!.items" class="item">
+                  <span class="item-name">{{ item.name }}</span>
+                  <span class="item-qty">x{{ item.quantity }}</span>
+                </div>
+              </div>
+
+              <div class="order-total">
+                <strong>Total: NLE {{ order()!.totalAmount.toLocaleString() }}</strong>
               </div>
             </div>
-          }
-        </div>
-        
-        <div class="chat-input">
-          <input 
-            type="text" 
-            [value]="newMessage()"
-            (input)="updateNewMessage($any($event.target).value)"
-            placeholder="Type your message..."
-            (keyup.enter)="sendMessage()"
-            class="form-control">
-          <button class="btn btn-primary" (click)="sendMessage()" [disabled]="!newMessage().trim()">
-            <i class="icon-send"></i>
-          </button>
-        </div>
-      </div>
-    }
+          </div>
 
-    <!-- Cancel Order Dialog -->
-    @if (showCancelDialog()) {
-      <div class="modal-overlay" (click)="closeCancelDialog()">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h3>Cancel Order</h3>
-            <button class="btn-close" (click)="closeCancelDialog()">
-              <i class="icon-x"></i>
-            </button>
+          <!-- Delivery Address -->
+          <div class="card delivery-card">
+            <div class="card-header">
+              <h4>Delivery Address</h4>
+            </div>
+            <div class="card-body">
+              <div class="address">
+                <app-icon name="map-pin"></app-icon>
+                <div class="address-text">
+                  <p>{{ order()!.deliveryAddress.street }}</p>
+                  <p>{{ order()!.deliveryAddress.city }}, {{ order()!.deliveryAddress.state }}</p>
+                  <p *ngIf="order()!.deliveryAddress.zipCode">{{ order()!.deliveryAddress.zipCode }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="modal-body">
-            <p>Are you sure you want to cancel this order?</p>
-            <textarea 
-              [value]="cancelReason()"
-              (input)="updateCancelReason($any($event.target).value)"
-              placeholder="Please provide a reason for cancellation..."
-              class="form-control"
-              rows="3">
-            </textarea>
+        </div>
+
+        <!-- Tracking Timeline -->
+        <div class="col-lg-8">
+          <div class="card tracking-card">
+            <div class="card-header">
+              <h4>Order Progress</h4>
+              <div class="progress-indicator">
+                <span>Step {{ getCurrentStep() }} of {{ getTotalSteps() }}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Progress Bar -->
+              <div class="progress-bar-container">
+                <div class="progress-bar">
+                  <div 
+                    class="progress-fill" 
+                    [style.width.%]="(getCurrentStep() / getTotalSteps()) * 100"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div class="timeline">
+                <div 
+                  *ngFor="let event of trackingEvents(); let i = index" 
+                  class="timeline-item"
+                  [class.active]="i === 0"
+                >
+                  <div class="timeline-marker">
+                    <div class="marker-icon" [class]="'bg-' + getStatusColor(event.status)">
+                      <app-icon [name]="getStatusIcon(event.status)"></app-icon>
+                    </div>
+                  </div>
+                  <div class="timeline-content">
+                    <div class="timeline-header">
+                      <h5>{{ event.message }}</h5>
+                      <span class="timeline-time">{{ formatTime(event.createdAt) }}</span>
+                    </div>
+                    <p class="timeline-date">{{ formatDate(event.createdAt) }}</p>
+                    <div *ngIf="event.etaMinutes" class="eta-info">
+                      <app-icon name="clock"></app-icon>
+                      <span>ETA: {{ event.etaMinutes }} minutes</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty Timeline State -->
+              <div *ngIf="trackingEvents().length === 0" class="empty-timeline">
+                <app-icon name="clock"></app-icon>
+                <p>No tracking updates available yet.</p>
+              </div>
+            </div>
           </div>
-          <div class="modal-footer">
-            <button class="btn btn-secondary" (click)="closeCancelDialog()">
-              Keep Order
-            </button>
-            <button 
-              class="btn btn-danger" 
-              (click)="cancelOrder()"
-              [disabled]="!cancelReason().trim()">
-              Cancel Order
-            </button>
+
+          <!-- Estimated Delivery -->
+          <div 
+            class="card eta-card" 
+            *ngIf="order()!.estimatedDeliveryMinutes && order()!.status !== 'DELIVERED' && order()!.status !== 'CANCELLED'"
+          >
+            <div class="card-body text-center">
+              <app-icon name="clock"></app-icon>
+              <h5>Estimated Delivery Time</h5>
+              <p class="eta-time">{{ order()!.estimatedDeliveryMinutes }} minutes</p>
+              <small class="text-muted">Times are approximate and may vary</small>
+            </div>
           </div>
         </div>
       </div>
-    }
-  } @else {
-    <!-- Loading State -->
-    <div class="loading-container">
-      <div class="loading-spinner"></div>
-      <p>Loading order details...</p>
     </div>
-  }
+  </div>
 </div>

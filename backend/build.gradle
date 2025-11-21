@@ -21,6 +21,7 @@ repositories {
 ext {
     jjwtVersion = '0.11.5'
     mapstructVersion = '1.5.5.Final'
+    lombokVersion = '1.18.32' // Define Lombok version
 }
 
 dependencies {
@@ -41,10 +42,16 @@ dependencies {
 
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
     implementation 'com.cloudinary:cloudinary-http44:1.33.0'
-    implementation 'com.sendgrid:sendgrid-java:4.10.1'  // Changed from 4.10.4 to 4.10.1
+    implementation 'com.sendgrid:sendgrid-java:4.10.1'
 
     implementation "org.mapstruct:mapstruct:${mapstructVersion}"
     annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+
+    // Add Lombok dependencies here
+    compileOnly "org.projectlombok:lombok:${lombokVersion}"
+    annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+    testImplementation "org.projectlombok:lombok:${lombokVersion}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'

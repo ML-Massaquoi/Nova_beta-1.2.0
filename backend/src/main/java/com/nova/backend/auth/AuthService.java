@@ -11,5 +11,6 @@ public interface AuthService {
     AuthResponse refresh(String refreshToken);
     void verifyOtp(OtpVerificationRequest request);
     void resendOtp(String email, String purpose);
+    AuthResponse createAdmin(RegisterRequest request);
 }
 

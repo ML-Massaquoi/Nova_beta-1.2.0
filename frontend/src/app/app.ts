@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { ThemeService } from './core/services/theme.service';
 import { CurrencyService } from './core/services/currency.service';
+import { CartService } from './core/services/cart.service';
 import { NavigationComponent, NavItem } from './shared/components/navigation/navigation.component';
 import { IconService } from './core/services/icon.service';
 
@@ -17,6 +18,7 @@ export class App implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly themeService = inject(ThemeService);
   private readonly currencyService = inject(CurrencyService);
+  readonly cartService = inject(CartService);
   private readonly iconService = inject(IconService);
   private readonly platformId = inject(PLATFORM_ID);
   
@@ -47,8 +49,7 @@ export class App implements OnInit {
     }
   ];
 
-  // Mock data for demo - will be replaced with real data
-  cartCount = 0;
+  // Real-time data
   notificationCount = 0;
 
   ngOnInit() {
@@ -67,8 +68,8 @@ export class App implements OnInit {
   }
 
   onCartClick(): void {
-    console.log('Cart clicked - opening cart sidebar');
-    // TODO: Implement cart sidebar or navigate to cart page
+    // Navigate to cart page
+    window.location.href = '/cart';
   }
 
   onNotificationClick(): void {

@@ -1,220 +1,113 @@
-import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { OrderTrackingService } from '../../core/services/order-tracking.service';
-import { Order, OrderStatus, ChatMessage } from '../../core/models/order.model';
-import { NleCurrencyPipe } from '../../shared/pipes/currency.pipe';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { OrderService, OrderResponse, OrderStatus } from '../../core/services/order.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, NleCurrencyPipe],
+  imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './order-detail.component.html',
-  styleUrl: './order-detail.component.scss',
+  styleUrl: './order-detail.component.scss'
 })
-export class OrderDetailComponent implements OnInit, OnDestroy {
-  OrderStatus = OrderStatus;
-
-  order = signal<Order | null>(null);
-  loading = signal(true);
+export class OrderDetailComponent implements OnInit {
+  readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly orderService = inject(OrderService);
+  
+  order = signal<OrderResponse | null>(null);
+  isLoading = signal(true);
   error = signal<string | null>(null);
-
-  // Chat functionality
-  chatMessages = signal<ChatMessage[]>([]);
-  newMessage = signal('');
-  showChat = signal(false);
-
-  // Computed values
-  canCancel = computed(() => {
-    const currentOrder = this.order();
-    return currentOrder?.canCancel && currentOrder.status === OrderStatus.CONFIRMED;
-  });
-
-  canModify = computed(() => {
-    const currentOrder = this.order();
-    return currentOrder?.canModify && currentOrder.status === OrderStatus.CONFIRMED;
-  });
-
-  isActiveOrder = computed(() => {
-    const currentOrder = this.order();
-    return (
-      currentOrder && ![OrderStatus.DELIVERED, OrderStatus.CANCELLED].includes(currentOrder.status)
-    );
-  });
-
-  estimatedDeliveryTime = computed(() => {
-    const currentOrder = this.order();
-    if (!currentOrder) return null;
-
-    return this.orderTrackingService.calculateETA(currentOrder);
-  });
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private orderTrackingService: OrderTrackingService
-  ) {}
 
   ngOnInit(): void {
     const orderId = this.route.snapshot.paramMap.get('id');
     if (orderId) {
       this.loadOrder(orderId);
-      this.orderTrackingService.startTracking(orderId);
-
-      // Set up reactive updates using effect or manual polling
-      this.setupReactiveUpdates();
     } else {
       this.router.navigate(['/orders']);
     }
   }
 
-  private setupReactiveUpdates(): void {
-    // Poll for updates every 5 seconds for active orders
-    const updateInterval = setInterval(() => {
-      const currentOrder = this.orderTrackingService.currentOrder();
-      if (currentOrder) {
-        this.order.set(currentOrder);
-      }
-
-      const messages = this.orderTrackingService.chatMessages();
-      this.chatMessages.set(messages);
-
-      // Stop polling if order is completed
-      if (
-        currentOrder &&
-        [OrderStatus.DELIVERED, OrderStatus.CANCELLED].includes(currentOrder.status)
-      ) {
-        clearInterval(updateInterval);
-      }
-    }, 5000);
-
-    // Clean up interval on component destroy
-    this.cleanupInterval = updateInterval;
-  }
-
-  private cleanupInterval?: any;
-
-  ngOnDestroy(): void {
-    this.orderTrackingService.stopTracking();
-    if (this.cleanupInterval) {
-      clearInterval(this.cleanupInterval);
-    }
-  }
-
   loadOrder(orderId: string): void {
-    this.loading.set(true);
+    this.isLoading.set(true);
     this.error.set(null);
-
-    this.orderTrackingService.getOrder(orderId).subscribe({
+    
+    this.orderService.getOrder(orderId).subscribe({
       next: (order) => {
         this.order.set(order);
-        this.loading.set(false);
+        this.isLoading.set(false);
       },
-      error: (error) => {
-        console.error('Failed to load order:', error);
+      error: (err) => {
         this.error.set('Failed to load order details');
-        this.loading.set(false);
-      },
+        this.isLoading.set(false);
+        console.error('Error loading order:', err);
+      }
     });
   }
 
   cancelOrder(): void {
-    const currentOrder = this.order();
-    if (!currentOrder || !this.canCancel()) return;
+    const order = this.order();
+    if (!order || !this.canCancelOrder(order.status)) return;
 
-    const reason = prompt('Please provide a reason for cancellation:');
-    if (!reason) return;
-
-    this.orderTrackingService.cancelOrder(currentOrder.id, reason).subscribe({
+    this.orderService.cancelOrder(order.id, 'Cancelled by user').subscribe({
       next: (updatedOrder) => {
         this.order.set(updatedOrder);
       },
-      error: (error) => {
-        console.error('Failed to cancel order:', error);
-        alert('Failed to cancel order. Please try again.');
-      },
+      error: (err) => {
+        console.error('Error cancelling order:', err);
+      }
     });
   }
 
-  reorder(): void {
-    const currentOrder = this.order();
-    if (!currentOrder) return;
-
-    this.orderTrackingService.reorder(currentOrder.id).subscribe({
-      next: (newOrder) => {
-        this.router.navigate(['/orders', newOrder.id]);
-      },
-      error: (error) => {
-        console.error('Failed to reorder:', error);
-        alert('Failed to create new order. Please try again.');
-      },
+  formatDate(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   }
 
-  toggleChat(): void {
-    this.showChat.set(!this.showChat());
+  formatPrice(price: number): string {
+    return price.toLocaleString();
   }
 
-  sendMessage(): void {
-    const message = this.newMessage().trim();
-    const currentOrder = this.order();
-
-    if (!message || !currentOrder) return;
-
-    this.orderTrackingService.sendChatMessage(currentOrder.id, message).subscribe({
-      next: (chatMessage) => {
-        const currentMessages = this.chatMessages();
-        this.chatMessages.set([...currentMessages, chatMessage]);
-        this.newMessage.set('');
-      },
-      error: (error) => {
-        console.error('Failed to send message:', error);
-      },
-    });
-  }
-
-  updateNewMessage(value: string): void {
-    this.newMessage.set(value);
+  getStatusLabel(status: OrderStatus): string {
+    const labels: Record<OrderStatus, string> = {
+      [OrderStatus.AWAITING_APPROVAL]: 'Awaiting Restaurant Approval',
+      [OrderStatus.APPROVED]: 'Approved by Restaurant',
+      [OrderStatus.CONFIRMED]: 'Order Confirmed',
+      [OrderStatus.PREPARING]: 'Preparing Your Order',
+      [OrderStatus.READY_FOR_PICKUP]: 'Ready for Pickup',
+      [OrderStatus.OUT_FOR_DELIVERY]: 'Out for Delivery',
+      [OrderStatus.DELIVERED]: 'Delivered',
+      [OrderStatus.CANCELLED]: 'Cancelled',
+      [OrderStatus.REJECTED]: 'Rejected by Restaurant'
+    };
+    return labels[status] || status;
   }
 
   getStatusColor(status: OrderStatus): string {
-    switch (status) {
-      case OrderStatus.CONFIRMED:
-      case OrderStatus.IN_PREPARATION:
-      case OrderStatus.READY_FOR_PICKUP:
-      case OrderStatus.OUT_FOR_DELIVERY:
-        return 'primary';
-      case OrderStatus.DELIVERED:
-        return 'success';
-      case OrderStatus.CANCELLED:
-        return 'danger';
-      default:
-        return 'secondary';
-    }
+    const colors: Record<OrderStatus, string> = {
+      [OrderStatus.AWAITING_APPROVAL]: 'warning',
+      [OrderStatus.APPROVED]: 'info',
+      [OrderStatus.CONFIRMED]: 'info',
+      [OrderStatus.PREPARING]: 'warning',
+      [OrderStatus.READY_FOR_PICKUP]: 'success',
+      [OrderStatus.OUT_FOR_DELIVERY]: 'primary',
+      [OrderStatus.DELIVERED]: 'success',
+      [OrderStatus.CANCELLED]: 'danger',
+      [OrderStatus.REJECTED]: 'danger'
+    };
+    return colors[status] || 'secondary';
   }
 
-  getStatusIcon(status: OrderStatus): string {
-    switch (status) {
-      case OrderStatus.CONFIRMED:
-        return 'check-circle';
-      case OrderStatus.IN_PREPARATION:
-        return 'chef-hat';
-      case OrderStatus.READY_FOR_PICKUP:
-        return 'package';
-      case OrderStatus.OUT_FOR_DELIVERY:
-        return 'truck';
-      case OrderStatus.DELIVERED:
-        return 'check-circle-2';
-      case OrderStatus.CANCELLED:
-        return 'x-circle';
-      default:
-        return 'circle';
-    }
-  }
-
-  formatStatus(status: OrderStatus): string {
-    return status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+  canCancelOrder(status: OrderStatus): boolean {
+    return status === OrderStatus.AWAITING_APPROVAL || 
+           status === OrderStatus.APPROVED || 
+           status === OrderStatus.CONFIRMED;
   }
 
   goBack(): void {

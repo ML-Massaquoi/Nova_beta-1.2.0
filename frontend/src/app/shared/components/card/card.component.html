@@ -11,7 +11,7 @@
   <div *ngIf="hasHeader" class="card-header" [class.with-actions]="hasHeaderActions">
     <div class="header-content">
       <div *ngIf="icon" class="header-icon">
-        <lucide-icon [img]="icon" [size]="iconSize"></lucide-icon>
+        <i [class]="'bi bi-' + icon" [style.font-size.px]="iconSize"></i>
       </div>
       <div class="header-text">
         <h3 *ngIf="title" class="card-title">{{ title }}</h3>

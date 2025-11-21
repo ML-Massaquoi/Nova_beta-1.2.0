@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from './features/home/home.component';
 import { MenuComponent } from './features/menu/menu.component';
-import { OrderHistoryComponent } from './features/order-history/order-history.component';
-import { OrderTrackingComponent } from './features/order-tracking/order-tracking.component';
-import { OrderDetailComponent } from './features/order-detail/order-detail.component';
-import { ProfileComponent } from './features/profile/profile.component';
 import { CartComponent } from './features/cart/cart.component';
+import { OrderHistoryComponent } from './features/order-history/order-history.component';
+import { OrderDetailComponent } from './features/order-detail/order-detail.component';
+import { OrderTrackingComponent } from './features/order-tracking/order-tracking.component';
+import { AdminDashboardComponent } from './features/admin/admin-dashboard.component';
+import { TestAdminComponent } from './test-admin.component';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -18,7 +20,7 @@ export const routes: Routes = [
   },
   {
     path: 'restaurants',
-    redirectTo: 'menu' // Temporary redirect until restaurants page is created
+    redirectTo: 'menu'
   },
   {
     path: 'orders',
@@ -33,8 +35,19 @@ export const routes: Routes = [
     component: OrderTrackingComponent
   },
   {
+    path: 'admin-test',
+    component: TestAdminComponent
+  },
+  {
+    path: 'admin',
+    component: TestAdminComponent,
+    // Temporarily use test component instead of AdminDashboardComponent
+    // component: AdminDashboardComponent,
+    // canActivate: [adminGuard]
+  },
+  {
     path: 'profile',
-    component: ProfileComponent
+    redirectTo: ''
   },
   {
     path: 'cart',

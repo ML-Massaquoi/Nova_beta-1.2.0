@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-notification-title-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: title
+                  type: VARCHAR(255) # Choose an appropriate type and size
+                  constraints:
+                    nullable: false 

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-notification-message-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: message
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false

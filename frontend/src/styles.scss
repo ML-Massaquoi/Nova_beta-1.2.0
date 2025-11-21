@@ -20,27 +20,31 @@
 /* Import Leaflet styles */
 /* @import '~leaflet/dist/leaflet.css'; */
 
-/* Root CSS Variables for Sierra Leone Theme */
+/* Root CSS Variables - Black & White with Green/Red accents */
 :root {
-  /* Clean, professional color palette inspired by Sierra Leone */
+  /* Monochrome base colors */
   --nova-bg-primary: #ffffff;
-  --nova-bg-secondary: #f8fafc;
-  --nova-bg-tertiary: #f1f5f9;
-  --nova-text-primary: #0f172a;
-  --nova-text-secondary: #475569;
-  --nova-text-muted: #64748b;
-  --nova-border: #e2e8f0;
-  --nova-border-light: #f1f5f9;
+  --nova-bg-secondary: #f8f9fa;
+  --nova-bg-tertiary: #e9ecef;
+  --nova-text-primary: #000000;
+  --nova-text-secondary: #333333;
+  --nova-text-muted: #666666;
+  --nova-border: #dee2e6;
+  --nova-border-light: #f1f3f4;
   --nova-shadow: rgba(0, 0, 0, 0.1);
   --nova-shadow-light: rgba(0, 0, 0, 0.05);
   
-  /* Sierra Leone inspired clean accent colors */
-  --nova-primary: #0ea5e9;
-  --nova-primary-light: #38bdf8;
-  --nova-primary-dark: #0284c7;
-  --nova-success: #22c55e;
-  --nova-warning: #f59e0b;
-  --nova-error: #ef4444;
+  /* Accent colors - Green for success, Red for caution */
+  --nova-primary: #000000;
+  --nova-primary-light: #333333;
+  --nova-primary-dark: #000000;
+  --nova-success: #28a745;
+  --nova-success-light: #34ce57;
+  --nova-success-dark: #1e7e34;
+  --nova-error: #dc3545;
+  --nova-error-light: #e85d6b;
+  --nova-error-dark: #c82333;
+  --nova-warning: #dc3545;
   
   /* Spacing system (8px grid) */
   --nova-space-xs: 0.5rem;   /* 8px */
@@ -63,16 +67,16 @@
 
 /* Dark theme */
 .dark {
-  --nova-bg-primary: #0f172a;
-  --nova-bg-secondary: #1e293b;
-  --nova-bg-tertiary: #334155;
-  --nova-text-primary: #f8fafc;
-  --nova-text-secondary: #cbd5e1;
-  --nova-text-muted: #94a3b8;
-  --nova-border: #334155;
-  --nova-border-light: #475569;
-  --nova-shadow: rgba(0, 0, 0, 0.3);
-  --nova-shadow-light: rgba(0, 0, 0, 0.2);
+  --nova-bg-primary: #000000;
+  --nova-bg-secondary: #1a1a1a;
+  --nova-bg-tertiary: #333333;
+  --nova-text-primary: #ffffff;
+  --nova-text-secondary: #cccccc;
+  --nova-text-muted: #999999;
+  --nova-border: #333333;
+  --nova-border-light: #444444;
+  --nova-shadow: rgba(255, 255, 255, 0.1);
+  --nova-shadow-light: rgba(255, 255, 255, 0.05);
 }
 
 /* Global Styles */
@@ -382,6 +386,38 @@ a:hover {
 .fade-in { animation: fadeIn 0.3s ease-out; }
 .slide-up { animation: slideUp 0.3s ease-out; }
 .scale-in { animation: scaleIn 0.2s ease-out; }
+
+/* SweetAlert2 Custom Styles */
+.nova-alert {
+  border-radius: var(--nova-radius-lg) !important;
+  border: 1px solid var(--nova-border) !important;
+}
+
+.nova-btn-error {
+  background-color: var(--nova-error) !important;
+  border-color: var(--nova-error) !important;
+  color: white !important;
+  border-radius: var(--nova-radius-md) !important;
+  font-weight: 500 !important;
+}
+
+.nova-btn-error:hover {
+  background-color: var(--nova-error-dark) !important;
+  border-color: var(--nova-error-dark) !important;
+}
+
+.nova-btn-success {
+  background-color: var(--nova-success) !important;
+  border-color: var(--nova-success) !important;
+  color: white !important;
+  border-radius: var(--nova-radius-md) !important;
+  font-weight: 500 !important;
+}
+
+.nova-btn-success:hover {
+  background-color: var(--nova-success-dark) !important;
+  border-color: var(--nova-success-dark) !important;
+}
 
 /* Utility Classes */
 .glass {

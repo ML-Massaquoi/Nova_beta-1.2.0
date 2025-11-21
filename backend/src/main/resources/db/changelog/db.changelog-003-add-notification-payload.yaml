@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-notification-payload-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: payload_json
+                  type: TEXT 
+                  constraints:
+                    nullable: true

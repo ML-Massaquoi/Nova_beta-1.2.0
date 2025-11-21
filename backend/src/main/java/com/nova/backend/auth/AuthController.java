@@ -2,7 +2,9 @@ package com.nova.backend.auth;
 
 import com.nova.backend.auth.dto.AuthResponse;
 import com.nova.backend.auth.dto.LoginRequest;
+import com.nova.backend.auth.dto.OtpResendRequest;
 import com.nova.backend.auth.dto.OtpVerificationRequest;
+import com.nova.backend.auth.dto.RefreshTokenRequest;
 import com.nova.backend.auth.dto.RegisterRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -35,8 +37,8 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh(@RequestParam("refreshToken") String refreshToken) {
-        return ResponseEntity.ok(authService.refresh(refreshToken));
+    public ResponseEntity<AuthResponse> refresh(@RequestBody RefreshTokenRequest request) {
+        return ResponseEntity.ok(authService.refresh(request.refreshToken()));
     }
 
     @PostMapping("/otp/verify")
@@ -46,14 +48,19 @@ public class AuthController {
     }
 
     @PostMapping("/otp/resend")
-    public ResponseEntity<Void> resendOtp(@RequestParam String email, @RequestParam String purpose) {
-        authService.resendOtp(email, purpose);
+    public ResponseEntity<Void> resendOtp(@RequestBody OtpResendRequest request) {
+        authService.resendOtp(request.email(), request.purpose());
         return ResponseEntity.accepted().build();
     }
 
     @GetMapping("/health")
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("OK");
+    }
+
+    @PostMapping("/create-admin")
+    public ResponseEntity<AuthResponse> createAdmin(@RequestBody @Valid RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.createAdmin(request));
     }
 }
 

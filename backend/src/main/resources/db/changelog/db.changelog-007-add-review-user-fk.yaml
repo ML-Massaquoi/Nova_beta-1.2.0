@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-add-review-user-fk-column
+      author: nova
+      changes:
+        - addColumn:
+            tableName: reviews
+            columns:
+              - column:
+                  name: user_id
+                  type: UUID # Changed from BIGINT to UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_review_user
+            baseTableName: reviews
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE

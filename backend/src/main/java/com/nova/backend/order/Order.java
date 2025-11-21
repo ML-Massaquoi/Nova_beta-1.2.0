@@ -1,7 +1,7 @@
 package com.nova.backend.order;
 
 import com.nova.backend.common.model.AuditableEntity;
-import com.nova.backend.payment.PaymentStatus;
+// import com.nova.backend.payment.PaymentStatus;
 import com.nova.backend.user.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -28,17 +28,19 @@ public class Order extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private OrderStatus status = OrderStatus.PENDING;
+    private OrderStatus status = OrderStatus.AWAITING_APPROVAL;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "payment_status", nullable = false)
-    private PaymentStatus paymentStatus = PaymentStatus.PENDING;
+    private String paymentStatus = "PENDING";
 
     @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
     @Column(name = "delivery_address", columnDefinition = "jsonb")
     private String deliveryAddressJson;
+
+    @Column(name = "order_number", unique = true, length = 50)
+    private String orderNumber;
 
     @Column(length = 1024)
     private String instructions;
@@ -62,11 +64,11 @@ public class Order extends AuditableEntity {
         this.status = status;
     }
 
-    public PaymentStatus getPaymentStatus() {
+    public String getPaymentStatus() {
         return paymentStatus;
     }
 
-    public void setPaymentStatus(PaymentStatus paymentStatus) {
+    public void setPaymentStatus(String paymentStatus) {
         this.paymentStatus = paymentStatus;
     }
 
@@ -100,6 +102,14 @@ public class Order extends AuditableEntity {
 
     public void setItems(Set<OrderItem> items) {
         this.items = items;
+    }
+
+    public String getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(String orderNumber) {
+        this.orderNumber = orderNumber;
     }
 }
 

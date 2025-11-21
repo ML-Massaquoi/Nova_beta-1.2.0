@@ -1,12 +1,14 @@
 package com.nova.backend.order;
 
 public enum OrderStatus {
-    PENDING,
+    AWAITING_APPROVAL,
+    APPROVED,
     CONFIRMED,
     PREPARING,
     READY_FOR_PICKUP,
     OUT_FOR_DELIVERY,
     DELIVERED,
-    CANCELLED
+    CANCELLED,
+    REJECTED
 }
 

@@ -1,6 +1,9 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { delay, map } from 'rxjs/operators';
+import { delay, map, tap, catchError } from 'rxjs/operators';
+import { ApiService } from './api.service';
+import Swal from 'sweetalert2';
 
 export interface User {
   id: string;
@@ -11,6 +14,7 @@ export interface User {
   avatar?: string;
   addresses?: Address[];
   preferences?: UserPreferences;
+  roles?: string[];
   createdAt: Date;
 }
 
@@ -57,6 +61,8 @@ export interface AuthResponse {
   providedIn: 'root'
 })
 export class AuthService {
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly apiService = inject(ApiService);
   private readonly _currentUser = signal<User | null>(null);
   private readonly _isLoading = signal(false);
   private readonly _isAuthenticated = computed(() => this._currentUser() !== null);
@@ -67,10 +73,14 @@ export class AuthService {
   readonly isAuthenticated = this._isAuthenticated;
 
   constructor() {
-    this.loadUserFromStorage();
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadUserFromStorage();
+    }
   }
 
   private loadUserFromStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    
     try {
       const userData = localStorage.getItem('nova_user');
       const token = localStorage.getItem('nova_token');
@@ -86,6 +96,8 @@ export class AuthService {
   }
 
   private saveUserToStorage(user: User, token: string, refreshToken: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    
     try {
       localStorage.setItem('nova_user', JSON.stringify(user));
       localStorage.setItem('nova_token', token);
@@ -96,6 +108,8 @@ export class AuthService {
   }
 
   private clearStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    
     localStorage.removeItem('nova_user');
     localStorage.removeItem('nova_token');
     localStorage.removeItem('nova_refresh_token');
@@ -104,13 +118,30 @@ export class AuthService {
   login(credentials: LoginCredentials): Observable<AuthResponse> {
     this._isLoading.set(true);
 
-    // Mock API call - replace with actual HTTP request
-    return this.mockLogin(credentials).pipe(
-      map(response => {
+    return this.apiService.post<AuthResponse>('/auth/login', credentials).pipe(
+      tap(response => {
         this._currentUser.set(response.user);
         this.saveUserToStorage(response.user, response.token, response.refreshToken);
         this._isLoading.set(false);
-        return response;
+        
+        // Show success message
+        Swal.fire({
+          icon: 'success',
+          title: 'Welcome Back!',
+          text: `Hello ${response.user.firstName}!`,
+          timer: 2000,
+          showConfirmButton: false,
+          background: 'var(--nova-bg-primary)',
+          color: 'var(--nova-text-primary)',
+          iconColor: 'var(--nova-success)',
+          customClass: {
+            popup: 'nova-alert'
+          }
+        });
+      }),
+      catchError(error => {
+        this._isLoading.set(false);
+        return throwError(() => error);
       })
     );
   }
@@ -118,13 +149,30 @@ export class AuthService {
   register(data: RegisterData): Observable<AuthResponse> {
     this._isLoading.set(true);
 
-    // Mock API call - replace with actual HTTP request
-    return this.mockRegister(data).pipe(
-      map(response => {
+    return this.apiService.post<AuthResponse>('/auth/register', data).pipe(
+      tap(response => {
         this._currentUser.set(response.user);
         this.saveUserToStorage(response.user, response.token, response.refreshToken);
         this._isLoading.set(false);
-        return response;
+        
+        // Show success message
+        Swal.fire({
+          icon: 'success',
+          title: 'Account Created!',
+          text: `Welcome to Nova, ${response.user.firstName}!`,
+          timer: 2000,
+          showConfirmButton: false,
+          background: 'var(--nova-bg-primary)',
+          color: 'var(--nova-text-primary)',
+          iconColor: 'var(--nova-success)',
+          customClass: {
+            popup: 'nova-alert'
+          }
+        });
+      }),
+      catchError(error => {
+        this._isLoading.set(false);
+        return throwError(() => error);
       })
     );
   }
@@ -132,6 +180,52 @@ export class AuthService {
   logout(): void {
     this._currentUser.set(null);
     this.clearStorage();
+  }
+
+  verifyOtp(email: string, code: string, purpose: string = 'REGISTRATION'): Observable<void> {
+    this._isLoading.set(true);
+    
+    return this.apiService.post<void>('/auth/otp/verify', { email, code, purpose }).pipe(
+      tap(() => {
+        this._isLoading.set(false);
+        Swal.fire({
+          icon: 'success',
+          title: 'Verified!',
+          text: 'Your account has been verified successfully.',
+          timer: 2000,
+          showConfirmButton: false,
+          background: 'var(--nova-bg-primary)',
+          color: 'var(--nova-text-primary)',
+          iconColor: 'var(--nova-success)',
+          customClass: {
+            popup: 'nova-alert'
+          }
+        });
+      }),
+      catchError(error => {
+        this._isLoading.set(false);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  resendOtp(email: string, purpose: string = 'REGISTRATION'): Observable<void> {
+    return this.apiService.post<void>('/auth/otp/resend', { email, purpose }).pipe(
+      tap(() => {
+        Swal.fire({
+          icon: 'info',
+          title: 'OTP Sent',
+          text: 'A new verification code has been sent to your email.',
+          timer: 2000,
+          showConfirmButton: false,
+          background: 'var(--nova-bg-primary)',
+          color: 'var(--nova-text-primary)',
+          customClass: {
+            popup: 'nova-alert'
+          }
+        });
+      })
+    );
   }
 
   updateProfile(updates: Partial<User>): Observable<User> {
@@ -142,104 +236,59 @@ export class AuthService {
 
     this._isLoading.set(true);
 
-    // Mock API call - replace with actual HTTP request
-    return of({ ...currentUser, ...updates }).pipe(
-      delay(1000),
-      map(updatedUser => {
+    return this.apiService.patch<User>('/users/me', updates).pipe(
+      tap(updatedUser => {
         this._currentUser.set(updatedUser);
-        const token = localStorage.getItem('nova_token') || '';
-        const refreshToken = localStorage.getItem('nova_refresh_token') || '';
+        const token = isPlatformBrowser(this.platformId) ? localStorage.getItem('nova_token') || '' : '';
+        const refreshToken = isPlatformBrowser(this.platformId) ? localStorage.getItem('nova_refresh_token') || '' : '';
         this.saveUserToStorage(updatedUser, token, refreshToken);
         this._isLoading.set(false);
-        return updatedUser;
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'Profile Updated',
+          text: 'Your profile has been updated successfully.',
+          timer: 2000,
+          showConfirmButton: false,
+          background: 'var(--nova-bg-primary)',
+          color: 'var(--nova-text-primary)',
+          iconColor: 'var(--nova-success)',
+          customClass: {
+            popup: 'nova-alert'
+          }
+        });
+      }),
+      catchError(error => {
+        this._isLoading.set(false);
+        return throwError(() => error);
       })
     );
   }
 
-  // Mock API methods - replace with actual HTTP calls
-  private mockLogin(credentials: LoginCredentials): Observable<AuthResponse> {
-    return of(null).pipe(
-      delay(1500),
-      map(() => {
-        // Mock validation
-        if (credentials.email === 'demo@nova.sl' && credentials.password === 'demo123') {
-          return {
-            user: {
-              id: '1',
-              email: credentials.email,
-              firstName: 'Demo',
-              lastName: 'User',
-              phone: '+232 76 123 456',
-              avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-              addresses: [
-                {
-                  id: '1',
-                  type: 'home' as const,
-                  street: '15 Siaka Stevens Street',
-                  city: 'Freetown',
-                  state: 'Western Area',
-                  zipCode: '00000',
-                  isDefault: true
-                }
-              ],
-              preferences: {
-                notifications: {
-                  email: true,
-                  sms: true,
-                  push: true
-                },
-                dietary: [],
-                language: 'en'
-              },
-              createdAt: new Date('2024-01-01')
-            },
-            token: 'mock-jwt-token',
-            refreshToken: 'mock-refresh-token'
-          };
-        } else {
-          throw new Error('Invalid email or password');
-        }
-      })
-    );
-  }
+  // Token refresh method
+  refreshToken(): Observable<AuthResponse> {
+    const refreshToken = isPlatformBrowser(this.platformId) ? localStorage.getItem('nova_refresh_token') : null;
+    
+    if (!refreshToken) {
+      this.logout();
+      return throwError(() => new Error('No refresh token available'));
+    }
 
-  private mockRegister(data: RegisterData): Observable<AuthResponse> {
-    return of(null).pipe(
-      delay(2000),
-      map(() => {
-        // Mock validation
-        if (data.email === 'existing@nova.sl') {
-          throw new Error('Email already exists');
-        }
-
-        return {
-          user: {
-            id: Math.random().toString(36).substr(2, 9),
-            email: data.email,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            phone: data.phone,
-            addresses: [],
-            preferences: {
-              notifications: {
-                email: true,
-                sms: false,
-                push: true
-              },
-              dietary: [],
-              language: 'en'
-            },
-            createdAt: new Date()
-          },
-          token: 'mock-jwt-token',
-          refreshToken: 'mock-refresh-token'
-        };
+    return this.apiService.post<AuthResponse>('/auth/refresh', { refreshToken }).pipe(
+      tap(response => {
+        this._currentUser.set(response.user);
+        this.saveUserToStorage(response.user, response.token, response.refreshToken);
+      }),
+      catchError(error => {
+        this.logout();
+        return throwError(() => error);
       })
     );
   }
 
   // Utility methods
   getToken(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
     return localStorage.getItem('nova_token');
   }
 
@@ -251,5 +300,19 @@ export class AuthService {
   getInitials(): string {
     const user = this._currentUser();
     return user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : '';
+  }
+
+  // Role-based access methods
+  hasRole(role: string): boolean {
+    const user = this._currentUser();
+    return user?.roles?.includes(role) || false;
+  }
+
+  isAdmin(): boolean {
+    return this.hasRole('ROLE_ADMIN');
+  }
+
+  getCurrentUser(): User | null {
+    return this._currentUser();
   }
 }

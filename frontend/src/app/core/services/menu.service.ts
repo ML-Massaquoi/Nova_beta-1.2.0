@@ -1,28 +1,55 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { ApiService } from './api.service';
 import { MenuItem, MenuCategory } from '../models/menu.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MenuService {
-  private apiUrl = 'http://localhost:3000/api';
-
-  constructor(private http: HttpClient) {}
+  private readonly apiService = inject(ApiService);
 
   getMenuItems(): Observable<MenuItem[]> {
-    // For now, return mock data
-    return of(this.getMockMenuItems());
+    return this.apiService.get<MenuItem[]>('/menu/items').pipe(
+      catchError(() => of(this.getMockMenuItems()))
+    );
   }
 
   getMenuCategories(): Observable<MenuCategory[]> {
-    // For now, return mock data
-    return of(this.getMockMenuCategories());
+    return this.apiService.get<MenuCategory[]>('/menu/categories').pipe(
+      catchError(() => of(this.getMockMenuCategories()))
+    );
   }
 
   getMenuItem(id: string): Observable<MenuItem | undefined> {
-    return of(this.getMockMenuItems().find(item => item.id === id));
+    return this.apiService.get<MenuItem>(`/menu/items/${id}`).pipe(
+      catchError(() => of(this.getMockMenuItems().find(item => item.id === id)))
+    );
+  }
+
+  searchMenuItems(query: string, category?: string): Observable<MenuItem[]> {
+    const params: any = { search: query };
+    if (category && category !== 'all') {
+      params.category = category;
+    }
+    
+    return this.apiService.get<MenuItem[]>('/menu/items', params).pipe(
+      catchError(() => {
+        // Fallback to mock data with filtering
+        let items = this.getMockMenuItems();
+        if (query) {
+          items = items.filter(item => 
+            item.name.toLowerCase().includes(query.toLowerCase()) ||
+            item.description.toLowerCase().includes(query.toLowerCase())
+          );
+        }
+        if (category && category !== 'all') {
+          items = items.filter(item => item.category === category);
+        }
+        return of(items);
+      })
+    );
   }
 
   private getMockMenuItems(): MenuItem[] {

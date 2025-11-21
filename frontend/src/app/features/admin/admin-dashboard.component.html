@@ -1,0 +1,162 @@
+<div class="admin-dashboard-container">
+  <div class="container">
+    <!-- Header -->
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p>Manage restaurant orders and operations</p>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-section">
+      <div class="filter-tabs">
+        <button 
+          class="filter-tab"
+          [class.active]="selectedStatus() === 'ALL'"
+          (click)="onStatusFilterChange('ALL')"
+        >
+          All Orders
+        </button>
+        <button 
+          class="filter-tab"
+          [class.active]="selectedStatus() === 'AWAITING_APPROVAL'"
+          (click)="onStatusFilterChange('AWAITING_APPROVAL')"
+        >
+          <span class="badge bg-warning">{{ getAwaitingApprovalCount() }}</span>
+          Awaiting Approval
+        </button>
+        <button 
+          class="filter-tab"
+          [class.active]="selectedStatus() === 'PREPARING'"
+          (click)="onStatusFilterChange('PREPARING')"
+        >
+          <span class="badge bg-warning">{{ getPreparingCount() }}</span>
+          Preparing
+        </button>
+        <button 
+          class="filter-tab"
+          [class.active]="selectedStatus() === 'OUT_FOR_DELIVERY'"
+          (click)="onStatusFilterChange('OUT_FOR_DELIVERY')"
+        >
+          <span class="badge bg-primary">{{ getOutForDeliveryCount() }}</span>
+          Out for Delivery
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading()" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading orders...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error()" class="error-state">
+      <div class="error-icon">⚠️</div>
+      <h2>{{ error() }}</h2>
+      <button class="btn btn-primary" (click)="loadOrders()">Try Again</button>
+    </div>
+
+    <!-- Orders List -->
+    <div *ngIf="!isLoading() && !error()" class="orders-section">
+      <div class="orders-grid">
+        <div *ngFor="let order of filteredOrders()" class="order-card">
+          <!-- Order Header -->
+          <div class="order-header">
+            <div class="order-info">
+              <h3>{{ order.orderNumber }}</h3>
+              <p class="order-date">{{ formatDate(order.createdAt) }}</p>
+              <span class="status-badge" [class]="'badge bg-' + getStatusColor(order.status)">
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </div>
+            <div class="order-total">
+              <strong>NLE {{ formatPrice(order.totalAmount) }}</strong>
+            </div>
+          </div>
+
+          <!-- Order Items -->
+          <div class="order-items">
+            <h4>Items ({{ order.items.length }})</h4>
+            <div class="items-list">
+              <div *ngFor="let item of order.items" class="order-item">
+                <span class="item-name">{{ item.name }}</span>
+                <span class="item-quantity">x{{ item.quantity }}</span>
+                <span class="item-price">NLE {{ formatPrice(item.totalPrice) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delivery Address -->
+          <div class="delivery-info">
+            <h4>Delivery Address</h4>
+            <div class="address">
+              <app-icon name="map-pin"></app-icon>
+              <div class="address-text">
+                <p>{{ order.deliveryAddress.street }}</p>
+                <p>{{ order.deliveryAddress.city }}, {{ order.deliveryAddress.state }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Special Instructions -->
+          <div class="instructions" *ngIf="order.instructions">
+            <h4>Special Instructions</h4>
+            <p>{{ order.instructions }}</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="order-actions">
+            <!-- Approval Actions -->
+            <div class="approval-actions" *ngIf="canApprove(order.status)">
+              <button 
+                class="btn btn-success"
+                (click)="approveOrder(order.id)"
+              >
+                <app-icon name="check"></app-icon>
+                Approve Order
+              </button>
+              <button 
+                class="btn btn-danger"
+                (click)="rejectOrder(order.id)"
+              >
+                <app-icon name="x"></app-icon>
+                Reject Order
+              </button>
+            </div>
+
+            <!-- Status Update Actions -->
+            <div class="status-actions" *ngIf="canUpdateStatus(order.status) && !canApprove(order.status)">
+              <button 
+                *ngIf="getNextStatus(order.status)"
+                class="btn btn-primary"
+                (click)="updateOrderStatus(order.id, getNextStatus(order.status)!)"
+              >
+                <app-icon name="arrow-right"></app-icon>
+                {{ getStatusLabel(getNextStatus(order.status)!) }}
+              </button>
+            </div>
+
+            <!-- View Details -->
+            <div class="view-actions">
+              <a 
+                [routerLink]="['/orders', order.id]" 
+                class="btn btn-outline-primary"
+              >
+                <app-icon name="eye"></app-icon>
+                View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="filteredOrders().length === 0" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h2>No orders found</h2>
+        <p *ngIf="selectedStatus() === 'ALL'">No orders have been placed yet.</p>
+        <p *ngIf="selectedStatus() !== 'ALL'">No orders with the selected status.</p>
+      </div>
+    </div>
+  </div>
+</div>

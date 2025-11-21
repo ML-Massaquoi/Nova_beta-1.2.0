@@ -52,8 +52,8 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setEmail(request.email().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.password()));
-        user.setFullName(request.fullName());
-        user.setPhoneNumber(request.phoneNumber());
+        user.setFullName(request.firstName() + " " + request.lastName());
+        user.setPhoneNumber(request.phone());
         userRepository.save(user);
         otpService.sendOtp(user, "REGISTER");
         return buildAuthResponse(user);
@@ -97,6 +97,23 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email.toLowerCase())
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         otpService.sendOtp(user, purpose);
+    }
+
+    @Override
+    @Transactional
+    public AuthResponse createAdmin(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.email())) {
+            throw new IllegalArgumentException("Email already registered");
+        }
+        User user = new User();
+        user.setEmail(request.email().toLowerCase());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setFullName(request.firstName() + " " + request.lastName());
+        user.setPhoneNumber(request.phone());
+        user.setRole(com.nova.backend.user.Role.ROLE_ADMIN);
+        user.setVerified(true); // Admin users are auto-verified
+        userRepository.save(user);
+        return buildAuthResponse(user);
     }
 
     private AuthResponse buildAuthResponse(User user) {
